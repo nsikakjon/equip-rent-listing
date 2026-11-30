@@ -10,8 +10,8 @@ export function ListingForm({ categories }: { categories: Category[] }) {
 
   if (state.ok) {
     return (
-      <div className="rounded-xl border border-line bg-surface p-8 text-center">
-        <div className="mx-auto mb-4 h-1 w-12 bg-brand" />
+      <div className="glass-light rounded-3xl p-8 text-center">
+        <div className="hazard mx-auto mb-4 h-2 w-14 rounded-full" />
         <p className="text-lg font-semibold">Listing received</p>
         <p className="mt-2 text-muted">{state.message}</p>
       </div>
@@ -19,7 +19,7 @@ export function ListingForm({ categories }: { categories: Category[] }) {
   }
 
   return (
-    <form action={action} className="space-y-6 rounded-xl border border-line bg-surface p-6">
+    <form action={action} className="glass-light space-y-6 rounded-3xl p-6">
       <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-2 font-semibold">About you</legend>
         <Field id="ownerName" label="Your name" required />

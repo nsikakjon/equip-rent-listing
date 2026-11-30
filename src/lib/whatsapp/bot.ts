@@ -89,7 +89,7 @@ function menu(categories: Category[], name: string | null): string {
   const hello = name ? `Hi ${name.split(" ")[0]}! ` : "";
   const lines = categories.map((c, i) => `*${i + 1}* ${c.name}`);
   return (
-    `${hello}Welcome to EquipRent, construction equipment for hire across Lagos.\n\n` +
+    `${hello}Welcome to PrimeMach, construction equipment for hire across Lagos.\n\n` +
     `Reply with a number, or type what you need (e.g. *mixer lekki*):\n\n${lines.join("\n")}\n\n` +
     `Send *status* to check a booking, or *list* to list your own equipment.`
   );

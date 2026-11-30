@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PrimeMach">
+  <rect width="64" height="64" rx="14" fill="#1c1b18"/>
+  <!-- Stem with a cut foot, like a machine track -->
+  <path d="M17 13h10v33l-10 6z" fill="#f2b705"/>
+  <!-- Bowl, split from the stem like a hydraulic joint -->
+  <path fill="#f2b705" fill-rule="evenodd" d="M30 13h6a12.5 12.5 0 0 1 0 25h-6zM30 21.5h5.5a4 4 0 0 1 0 8H30z"/>
+</svg>

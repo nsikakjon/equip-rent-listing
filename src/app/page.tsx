@@ -18,29 +18,41 @@ export default async function Home() {
 
   return (
     <>
-      <section className="border-b border-line bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 md:grid-cols-[1.3fr_1fr] md:items-center">
+      {/* Dark hero: ambient yellow light, grid, glass search */}
+      <section className="ambient -mt-20 bg-brand-ink pt-20 text-background">
+        <div className="grid-lines pointer-events-none absolute inset-0 -z-10" />
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-16 md:grid-cols-[1.3fr_1fr] md:items-center md:py-24">
           <div>
-            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-muted">Lagos construction equipment hire</p>
-            <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">
-              Book the machine. <br />
+            <p className="rise mb-5 flex items-center gap-2.5 text-xs uppercase tracking-[0.22em] text-background/65">
+              <span className="h-2 w-2 rounded-full bg-brand" />
+              Lagos construction equipment hire
+            </p>
+            <h1 className="rise rise-2 text-4xl font-bold uppercase leading-[0.95] sm:text-5xl md:text-7xl">
+              Book the <span className="text-brand">machine.</span>
+              <br />
               We handle the rest.
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-muted">
+            <p className="rise rise-3 mt-6 max-w-xl text-lg text-background/70">
               Excavators, cranes, mixers, scaffolding and more from vetted Lagos yards, with clear prices, damage
               protection and delivery to your site.
             </p>
-            <form action="/equipment" className="mt-6 flex max-w-xl gap-2">
-              <input name="q" placeholder="What do you need? e.g. excavator, mixer" className="field flex-1 py-3 text-base" />
+            <form action="/equipment" className="glass rise rise-3 mt-8 flex max-w-xl gap-2 rounded-full p-2">
+              <label htmlFor="hero-q" className="sr-only">What do you need?</label>
+              <input
+                id="hero-q"
+                name="q"
+                placeholder="e.g. excavator, mixer"
+                className="min-w-0 flex-1 bg-transparent px-4 text-base text-background outline-none placeholder:text-background/50"
+              />
               <button className="btn px-6">Search</button>
             </form>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="glass rise rise-3 grid grid-cols-2 gap-2 rounded-3xl p-3">
             {categories.slice(0, 8).map((c) => (
               <Link
                 key={c.slug}
                 href={`/equipment?category=${c.slug}`}
-                className="rounded-lg border border-line px-3 py-3 text-sm font-medium hover:border-foreground hover:bg-background"
+                className="rounded-2xl border border-white/10 px-3 py-3 text-sm transition duration-300 hover:-translate-y-0.5 hover:border-brand hover:bg-brand hover:text-brand-ink"
               >
                 {c.name}
               </Link>
@@ -49,37 +61,40 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12">
-        <div className="mb-6 flex items-end justify-between">
-          <h2 className="text-2xl font-bold tracking-tight">Available now</h2>
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <h2 className="text-3xl font-bold uppercase md:text-4xl">Available now</h2>
           <Link href="/equipment" className="text-sm font-medium hover:underline">
             See all equipment →
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {listings.map((l) => (
             <ListingCard key={l.id} listing={l} categoryName={catName.get(l.category_slug) ?? ""} />
           ))}
         </div>
       </section>
 
-      <section className="border-y border-line bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="relative mx-auto max-w-6xl px-4 pb-16">
+        <div className="pointer-events-none absolute -top-10 right-0 -z-10 h-80 w-80 rounded-full bg-brand opacity-30 blur-[100px]" />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PROMISES.map((p) => (
-            <div key={p.title}>
-              <div className="mb-3 h-1 w-10 bg-brand" />
-              <h3 className="font-semibold">{p.title}</h3>
-              <p className="mt-1 text-sm text-muted">{p.body}</p>
+            <div key={p.title} className="glass-light rounded-2xl p-6 transition duration-500 hover:-translate-y-1">
+              <div className="hazard mb-5 h-2 w-12 rounded-full" />
+              <h3 className="font-bold uppercase">{p.title}</h3>
+              <p className="mt-2 text-sm text-muted">{p.body}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12">
-        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-brand-ink p-8 text-white md:flex-row md:items-center">
+      <section className="mx-auto max-w-6xl px-4 pb-20">
+        <div className="ambient flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand-ink p-8 text-white md:flex-row md:items-center md:p-12">
           <div>
-            <h2 className="text-2xl font-bold">Own equipment that sits idle?</h2>
-            <p className="mt-1 text-white/70">List it free. We find renters, handle payment and protect your machine.</p>
+            <h2 className="text-3xl font-bold uppercase">
+              Own equipment <span className="text-brand">that sits idle?</span>
+            </h2>
+            <p className="mt-2 text-white/70">List it free. We find renters, handle payment and protect your machine.</p>
           </div>
           <Link href="/list" className="btn">
             List your equipment

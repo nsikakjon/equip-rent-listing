@@ -1,10 +1,23 @@
-# EquipRent
+# PrimeMach Equipments
 
 Construction equipment rental marketplace for Lagos. Owners list equipment, contractors book and pay on the
-web or over WhatsApp, and EquipRent holds the money until the equipment is returned and inspected.
+web or over WhatsApp, and PrimeMach holds the money until the equipment is returned and inspected.
 Based on the *Construction Equipment Rental Marketplace — Lagos Business Model* plan.
 
 **Stack:** Next.js 16 (App Router) · Supabase Postgres · WhatsApp Cloud API · Paystack · hosted on Railway.
+
+The business was renamed from EquipRent to **PrimeMach Equipments** (primemach.ng). Database tables keep their
+`equip_` prefix so the live Supabase project needs no migration.
+
+## Repo layout
+
+| Folder | What it is |
+| --- | --- |
+| `src/` | The booking web app (Next.js), meant for `app.primemach.ng` |
+| `website/` | The marketing site for `primemach.ng`: plain HTML/CSS/JS, upload to Hostinger as is. See `website/README.md` |
+
+Both use the brand palette (ink `#1c1b18`, paper `#f7f6f2`, yellow `#f2b705`) and the Polarix typeface
+(CC BY-SA 3.0, Alex Richards; licence files sit next to the font files).
 
 ## What's in this first cut
 

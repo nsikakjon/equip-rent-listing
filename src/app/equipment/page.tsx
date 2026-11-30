@@ -15,9 +15,10 @@ export default async function Browse({ searchParams }: PageProps<"/equipment">) 
   const heading = filter.category ? catName.get(filter.category) ?? "Equipment" : "All equipment";
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[220px_1fr]">
+    <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[240px_1fr]">
+      <div className="pointer-events-none absolute left-0 top-10 -z-10 h-72 w-72 rounded-full bg-brand opacity-25 blur-[100px]" />
       <aside className="space-y-6">
-        <form className="space-y-3">
+        <form className="glass-light space-y-3 rounded-2xl p-4">
           {filter.category && <input type="hidden" name="category" value={filter.category} />}
           <div>
             <label className="label" htmlFor="q">Search</label>
@@ -51,7 +52,7 @@ export default async function Browse({ searchParams }: PageProps<"/equipment">) 
         </nav>
       </aside>
       <section>
-        <h1 className="mb-1 text-2xl font-bold tracking-tight">{heading}</h1>
+        <h1 className="mb-1 text-3xl font-bold uppercase md:text-4xl">{heading}</h1>
         <p className="mb-6 text-sm text-muted">
           {listings.length} listing{listings.length === 1 ? "" : "s"}
           {filter.area ? ` in ${filter.area}` : " across Lagos"}
@@ -64,7 +65,7 @@ export default async function Browse({ searchParams }: PageProps<"/equipment">) 
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-line p-10 text-center text-muted">
+          <div className="glass-light rounded-2xl border-dashed p-10 text-center text-muted">
             Nothing matches yet. Try another area or category.
           </div>
         )}

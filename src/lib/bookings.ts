@@ -6,7 +6,7 @@ const REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I to avoid 
 
 export function newReference(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(6));
-  return "ER-" + Array.from(bytes, (b) => REF_ALPHABET[b % REF_ALPHABET.length]).join("");
+  return "PM-" + Array.from(bytes, (b) => REF_ALPHABET[b % REF_ALPHABET.length]).join("");
 }
 
 /** Normalise a Nigerian phone number to 234XXXXXXXXXX (the format WhatsApp uses). */

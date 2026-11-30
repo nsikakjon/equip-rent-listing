@@ -19,17 +19,18 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
   const payable = booking.status === "requested" || booking.status === "confirmed";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <div className="relative mx-auto max-w-3xl px-4 py-10">
+      <div className="pointer-events-none absolute -right-20 top-10 -z-10 h-80 w-80 rounded-full bg-brand opacity-25 blur-[110px]" />
       {sp.paid && (
-        <p className="mb-6 rounded-lg bg-green-50 px-4 py-3 text-ok">Payment received. We&apos;ll call you shortly to confirm delivery.</p>
+        <p className="mb-6 rounded-xl bg-green-50 px-4 py-3 text-ok">Payment received. We&apos;ll call you shortly to confirm delivery.</p>
       )}
       {sp.pay === "unavailable" && (
-        <p className="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-amber-800">
+        <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-amber-800">
           Online payment isn&apos;t switched on yet. We&apos;ll WhatsApp you a payment link to complete this booking.
         </p>
       )}
       {(sp.pay === "failed" || sp.pay === "pending") && (
-        <p className="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-amber-800">
+        <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-amber-800">
           We couldn&apos;t confirm your payment yet. If you were charged, it will show here within a few minutes.
         </p>
       )}
@@ -39,7 +40,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
       <p className="mt-2 inline-block rounded-full bg-brand px-3 py-1 text-sm font-semibold text-brand-ink">{STATUS_LABEL[booking.status]}</p>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
-        <section className="rounded-xl border border-line bg-surface p-5">
+        <section className="glass-light rounded-2xl p-5">
           <h2 className="mb-3 font-semibold">Details</h2>
           <dl className="space-y-2 text-sm">
             <Item k="Equipment" v={listing ? <Link className="underline" href={`/equipment/${listing.id}`}>{listing.title}</Link> : `#${booking.listing_id}`} />
@@ -51,7 +52,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           </dl>
         </section>
 
-        <section className="rounded-xl border border-line bg-surface p-5">
+        <section className="glass-light rounded-2xl p-5">
           <h2 className="mb-3 font-semibold">Price</h2>
           <dl className="space-y-2 text-sm">
             <Money k="Rental" v={booking.rental_kobo} />
@@ -73,7 +74,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
       </div>
 
       {payable && listing && (
-        <form action={changeBookingOptions} className="mt-6 space-y-3 rounded-xl border border-line bg-surface p-5 text-sm">
+        <form action={changeBookingOptions} className="mt-6 space-y-3 glass-light rounded-2xl p-5 text-sm">
           <h2 className="font-semibold">Change options before paying</h2>
           <input type="hidden" name="reference" value={booking.reference} />
           <label className="flex items-center gap-2">
@@ -93,7 +94,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
       )}
 
       <p className="mt-8 text-sm text-muted">
-        Your payment is held by EquipRent and only released to the owner after the equipment is returned and inspected. Questions? Message us
+        Your payment is held by PrimeMach and only released to the owner after the equipment is returned and inspected. Questions? Message us
         on WhatsApp with your booking reference.
       </p>
     </div>

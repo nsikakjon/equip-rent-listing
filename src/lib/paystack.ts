@@ -20,7 +20,7 @@ export function paystackConfigured(): boolean {
  */
 export function payerEmail(booking: Pick<Booking, "renter_email" | "renter_phone">): string {
   if (booking.renter_email) return booking.renter_email;
-  const domain = process.env.PAYSTACK_FALLBACK_EMAIL_DOMAIN || "renters.equiprent.ng";
+  const domain = process.env.PAYSTACK_FALLBACK_EMAIL_DOMAIN || "renters.primemach.ng";
   return `${booking.renter_phone}@${domain}`;
 }
 
