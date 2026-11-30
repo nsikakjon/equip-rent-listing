@@ -75,17 +75,17 @@ export function BookingForm({ listing, commissionRate, minDate }: { listing: Lis
       </div>
 
       {q && (
-        <dl className="space-y-1.5 rounded-lg bg-background p-4 text-sm">
+        <dl className="space-y-1.5 rounded-2xl bg-brand-ink p-4 text-sm text-background [&_dt]:text-background/65">
           <Row label={`Rental (${days} × ${formatNaira(listing.daily_rate_kobo)})`} value={q.rentalKobo} />
           {q.operatorKobo > 0 && <Row label="Operator" value={q.operatorKobo} />}
           <Row label="Service fee (5%)" value={q.serviceFeeKobo} />
           {q.waiverKobo > 0 && <Row label="Damage waiver" value={q.waiverKobo} />}
           <Row label="Refundable deposit" value={q.depositKobo} />
-          <div className="mt-2 flex justify-between border-t border-line pt-2 text-base font-bold">
+          <div className="mt-2 flex justify-between border-t border-white/15 pt-2 text-base font-bold [&_dd]:text-brand">
             <dt>Total to pay</dt>
             <dd>{formatNaira(q.totalDueKobo)}</dd>
           </div>
-          {!waiver && <p className="pt-1 text-xs text-muted">Without the waiver the deposit is higher: 3 days&apos; rent or 15% of the equipment value.</p>}
+          {!waiver && <p className="pt-1 text-xs text-background/60">Without the waiver the deposit is higher: 3 days&apos; rent or 15% of the equipment value.</p>}
         </dl>
       )}
 
@@ -108,7 +108,7 @@ export function BookingForm({ listing, commissionRate, minDate }: { listing: Lis
         </div>
       </div>
 
-      {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
+      {state.error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
       <button className="btn w-full py-3 text-base" disabled={pending}>
         {pending ? "Sending…" : "Request booking"}
       </button>

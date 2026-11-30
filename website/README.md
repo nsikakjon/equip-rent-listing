@@ -1,0 +1,31 @@
+# PrimeMach marketing website
+
+A static site (plain HTML, CSS and JavaScript, no build step) for **primemach.ng**.
+The booking app itself is the Next.js app in the root of this repo.
+
+## Change settings
+
+Open `config.js` and set:
+
+- `appUrl`: where the booking app lives (every "Book" button points here)
+- `whatsapp`: business WhatsApp number, digits only, e.g. `2348012345678` (empty hides WhatsApp buttons)
+- `email`: shown in the footer
+
+## Preview on your computer
+
+From this folder run `python -m http.server 5510`, then open http://localhost:5510.
+
+## Put it on Hostinger
+
+1. In hPanel open **Websites → primemach.ng → File Manager**, then open `public_html`.
+2. Upload everything in this `website` folder (including the hidden `.htaccess` file and the `assets` folder).
+   Do not upload the rest of the repo.
+3. Turn on the free SSL certificate in hPanel (**Security → SSL**). `.htaccess` then sends everyone to `https://primemach.ng`.
+
+To update later, upload the changed files again over the old ones.
+
+## Fonts
+
+Polarix (`assets/fonts/polarix-regular.woff2`) is the body font and Polarix X (`polarix-x.woff2`) is used for bold
+headings. Both are by Alex Richards under CC BY-SA 3.0, which allows commercial use with credit. Keep
+`license.txt` and `readme.txt` next to the font files and the credit line in the footer.

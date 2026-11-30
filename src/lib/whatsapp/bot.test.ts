@@ -11,7 +11,7 @@ const NOW = new Date("2026-11-18T12:00:00Z");
 
 function setup() {
   const store = createMemoryStore();
-  const ctx = { store, siteUrl: "https://equiprent.example", now: NOW };
+  const ctx = { store, siteUrl: "https://primemach.example", now: NOW };
   const say = async (text: string) =>
     (await handleMessage({ from: "2348011112222", name: "Ada Obi", text }, ctx)).join("\n");
   return { store, say };
@@ -62,11 +62,11 @@ describe("handleMessage", () => {
     expect(await say(`book ${excavator.id}`)).toContain("how many days");
     expect(await say("whenever")).toContain("didn't catch that");
     const reply = await say("25/11 5");
-    expect(reply).toMatch(/Booking \*ER-[A-Z2-9]{6}\*/);
+    expect(reply).toMatch(/Booking \*PM-[A-Z2-9]{6}\*/);
     expect(reply).toContain("Rental: ₦1,450,000");
     expect(reply).toContain("Service fee: ₦72,500");
     expect(reply).toContain("Damage waiver: ₦145,000");
-    expect(reply).toContain("https://equiprent.example/bookings/ER-");
+    expect(reply).toContain("https://primemach.example/bookings/PM-");
 
     const booking = await store.latestBookingForPhone("2348011112222");
     expect(booking?.channel).toBe("whatsapp");

@@ -5,7 +5,7 @@ import type { Store } from "./types";
 
 export type { Store } from "./types";
 
-const globalForStore = globalThis as unknown as { __equiprentStore?: Store };
+const globalForStore = globalThis as unknown as { __primemachStore?: Store };
 
 /** Accepts the usual Supabase variable names, so an existing Railway setup works as-is. */
 export function supabaseEnv(): { url?: string; key?: string } {
@@ -21,12 +21,12 @@ export function supabaseEnv(): { url?: string; key?: string } {
  * otherwise a demo in-memory store (kept on globalThis so it survives dev hot reloads).
  */
 export function getStore(): Store {
-  if (globalForStore.__equiprentStore) return globalForStore.__equiprentStore;
+  if (globalForStore.__primemachStore) return globalForStore.__primemachStore;
   const { url, key } = supabaseEnv();
   if (!(url && key) && process.env.NODE_ENV === "production") {
     console.warn("Supabase is not configured (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY): serving DEMO data.");
   }
   const store = url && key ? createSupabaseStore(url, key) : createMemoryStore();
-  globalForStore.__equiprentStore = store;
+  globalForStore.__primemachStore = store;
   return store;
 }

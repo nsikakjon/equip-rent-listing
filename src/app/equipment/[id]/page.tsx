@@ -21,7 +21,8 @@ export default async function ListingPage({ params }: PageProps<"/equipment/[id]
   const minDate = lagosTodayIso();
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="relative mx-auto max-w-6xl px-4 py-8">
+      <div className="pointer-events-none absolute right-0 top-40 -z-10 h-96 w-96 rounded-full bg-brand opacity-25 blur-[120px]" />
       <nav className="mb-4 text-sm text-muted">
         <Link href="/equipment" className="hover:underline">Equipment</Link>
         {category && (
@@ -34,10 +35,10 @@ export default async function ListingPage({ params }: PageProps<"/equipment/[id]
       <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
         <div>
           <EquipmentTile listing={listing} categoryName={category?.name ?? ""} large />
-          <h1 className="mt-6 text-3xl font-bold tracking-tight">{listing.title}</h1>
+          <h1 className="mt-6 text-3xl font-bold uppercase md:text-4xl">{listing.title}</h1>
           <p className="mt-1 text-muted">{listing.area}, Lagos</p>
           <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
-            {listing.is_own_inventory ? <Badge>EquipRent stock</Badge> : owner?.verified && <Badge>Verified owner</Badge>}
+            {listing.is_own_inventory ? <Badge>PrimeMach stock</Badge> : owner?.verified && <Badge>Verified owner</Badge>}
             {listing.operator_available && <Badge>Operator available</Badge>}
             {listing.delivery_available && <Badge>Delivery across Lagos</Badge>}
           </div>
@@ -53,9 +54,9 @@ export default async function ListingPage({ params }: PageProps<"/equipment/[id]
             </Info>
           </div>
         </div>
-        <aside className="h-fit rounded-xl border border-line bg-surface p-5 lg:sticky lg:top-6">
+        <aside className="glass-light h-fit rounded-3xl p-6 lg:sticky lg:top-24">
           <p className="mb-4">
-            <span className="text-2xl font-bold">{formatNaira(listing.daily_rate_kobo)}</span>
+            <span className="text-3xl font-bold">{formatNaira(listing.daily_rate_kobo)}</span>
             <span className="text-muted"> / day</span>
           </p>
           <BookingForm listing={listing} commissionRate={category?.commission_rate ?? 0} minDate={minDate} />
@@ -67,7 +68,7 @@ export default async function ListingPage({ params }: PageProps<"/equipment/[id]
 
 function Info({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-line bg-surface p-4">
+    <div className="glass-light rounded-2xl p-5">
       <h2 className="mb-1 font-semibold">{title}</h2>
       <p className="text-muted">{children}</p>
     </div>
