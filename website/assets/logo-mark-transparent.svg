@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="PrimeMach">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset=".55" stop-color="#f2b705"/><stop offset="1" stop-color="#b98700"/></linearGradient></defs><g transform="translate(8 0) skewX(-12)" fill="url(#g)">
+<path d="M30 18h16v52l-16 12z"/>
+<path fill-rule="evenodd" d="M50 18h14a20 20 0 0 1 0 40H50zM50 30h13a8 8 0 0 1 0 16H50z"/></g>
+</svg>
