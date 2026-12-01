@@ -12,7 +12,9 @@
   <meta property="og:description" content="Construction equipment hire in Lagos. Book the machine, we handle the rest." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://primemach.ng/" />
-  <link rel="preload" href="assets/fonts/polarix-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Krona+One&family=Share+Tech&display=swap" />
   <link rel="preload" href="assets/fonts/polarix-x.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
   <script>document.documentElement.classList.add("js")</script>
@@ -22,15 +24,11 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Intro curtain: a hazard-stripe wipe on first load -->
-  <div class="curtain" aria-hidden="true"><div class="curtain-stripes"></div></div>
-
-  <!-- Floating glass navigation -->
   <header class="nav-wrap">
     <nav class="nav glass" aria-label="Main">
       <a href="#top" class="brand" aria-label="PrimeMach home">
-        <img src="assets/logo-mark.svg" alt="" width="34" height="34" />
-        <span class="brand-word">PRIMEMACH</span>
+        <img src="assets/logo-mark.svg" alt="" width="32" height="32" />
+        <span class="wordmark">PRIMEMACH</span>
       </a>
       <ul class="nav-links">
         <li><a href="#fleet">Fleet</a></li>
@@ -38,7 +36,7 @@
         <li><a href="#owners">For owners</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
-      <a class="btn btn-brand magnetic" data-app="/equipment">Book now</a>
+      <a class="btn btn-brand nav-cta" data-app="/equipment">Book now</a>
       <button class="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
     </nav>
     <div class="mobile-menu glass" id="mobile-menu" hidden>
@@ -48,37 +46,26 @@
   </header>
 
   <main id="main">
-    <!-- HERO -->
+    <!-- Hero: one message, one action, one example -->
     <section class="hero dark" id="top">
-      <div class="orbs" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
-      <div class="grid-lines" aria-hidden="true"></div>
-      <div class="spot" aria-hidden="true"></div>
-
+      <div class="glow" aria-hidden="true"></div>
       <div class="container hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow reveal"><span class="dot"></span>Lagos construction equipment hire</p>
-          <h1 class="hero-title" aria-label="Book the machine. We handle the rest.">
-            <span class="line"><span class="split">Book the</span></span>
-            <span class="line"><span class="split accent">machine.</span></span>
-            <span class="line"><span class="split">We handle</span></span>
-            <span class="line"><span class="split">the rest.</span></span>
-          </h1>
-          <p class="lead reveal">Excavators, cranes, loaders, mixers and scaffolding from vetted Lagos yards. Clear prices, damage protection and delivery to your site.</p>
-          <form class="search glass reveal" data-search>
+        <div class="hero-copy reveal">
+          <p class="eyebrow">Construction equipment hire · Lagos</p>
+          <h1>Book the machine. We handle the rest.</h1>
+          <p class="lead">Excavators, cranes, loaders and site equipment from vetted Lagos yards, with clear prices, damage protection and delivery to your site.</p>
+          <form class="search glass" data-search>
             <label class="sr" for="q">What do you need?</label>
-            <input id="q" name="q" placeholder="Excavator, mixer, crane…" autocomplete="off" />
-            <button class="btn btn-brand magnetic" type="submit">Search fleet</button>
+            <input id="q" name="q" placeholder="What do you need? e.g. excavator" autocomplete="off" />
+            <button class="btn btn-brand" type="submit">Search</button>
           </form>
         </div>
 
-        <!-- Live quote card, uses the same fee rules as the booking app -->
-        <aside class="quote glass tilt reveal" aria-label="Example price">
-          <div class="quote-top">
-            <span class="chip">Available now</span>
-            <span class="muted small">Ikorodu</span>
-          </div>
-          <h2 class="quote-title">CAT 320D excavator, 20&nbsp;t</h2>
-          <p class="quote-rate"><span class="naira">₦</span>290,000 <span class="muted small">/ day</span></p>
+        <!-- Example price, same fee rules as the booking app -->
+        <aside class="quote glass reveal" aria-label="Example price">
+          <p class="quote-label">Example quote</p>
+          <h2 class="quote-title">CAT 320D excavator</h2>
+          <p class="quote-rate">₦290,000 <span>/ day · Ikorodu</span></p>
           <label class="range-label" for="days">Hire for <strong data-days-out>5</strong> days</label>
           <input id="days" type="range" min="1" max="14" value="5" data-days />
           <dl class="quote-lines">
@@ -88,194 +75,103 @@
             <div><dt>Refundable deposit</dt><dd data-q="deposit"></dd></div>
             <div class="total"><dt>Total today</dt><dd data-q="total"></dd></div>
           </dl>
-          <a class="btn btn-brand w-full" data-app="/equipment?category=excavators">See excavators</a>
         </aside>
       </div>
-
-      <!-- Line-art excavator, the boom moves as you scroll -->
-      <svg class="digger" viewBox="0 0 620 380" aria-hidden="true">
-        <g class="digger-body">
-          <rect x="60" y="300" width="300" height="52" rx="26" class="d-stroke" />
-          <circle cx="90" cy="326" r="14" class="d-stroke" /><circle cx="330" cy="326" r="14" class="d-stroke" />
-          <circle cx="150" cy="326" r="8" class="d-stroke thin" /><circle cx="210" cy="326" r="8" class="d-stroke thin" /><circle cx="270" cy="326" r="8" class="d-stroke thin" />
-          <path d="M80 300V232q0-12 12-12h150v80z" class="d-fill d-stroke" />
-          <path d="M242 300V150q0-10 10-10h52q10 0 14 10l20 70v80z" class="d-fill d-stroke" />
-          <path d="M256 158h44l14 50h-58z" class="d-glass" />
-          <rect x="96" y="236" width="120" height="8" rx="4" class="d-hazard" />
-        </g>
-        <g class="digger-boom">
-          <path d="M318 236 L440 104 L462 116 L344 252 z" class="d-fill d-stroke" />
-          <circle cx="331" cy="244" r="9" class="d-stroke" />
-          <g class="digger-arm">
-            <path d="M444 100 L540 228 L522 240 L432 116 z" class="d-fill d-stroke" />
-            <circle cx="451" cy="110" r="8" class="d-stroke" />
-            <path d="M524 226 q46 6 50 46 l-26 18 q-30 -18 -40 -50 z" class="d-bucket d-stroke" />
-          </g>
-        </g>
-      </svg>
-
-      <a href="#strip" class="scroll-cue" aria-label="Scroll down"><span></span></a>
     </section>
 
-    <!-- Category marquee -->
-    <section class="strip" id="strip" aria-label="Equipment we hire">
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span>Excavators</span><b>✦</b><span class="outline">Cranes</span><b>✦</b><span>Loaders &amp; backhoes</span><b>✦</b><span class="outline">Tippers</span><b>✦</b><span>Scaffolding</span><b>✦</b><span class="outline">Formwork</span><b>✦</b><span>Concrete mixers</span><b>✦</b><span class="outline">Compactors</span><b>✦</b><span>Generators</span><b>✦</b>
-          <span>Excavators</span><b>✦</b><span class="outline">Cranes</span><b>✦</b><span>Loaders &amp; backhoes</span><b>✦</b><span class="outline">Tippers</span><b>✦</b><span>Scaffolding</span><b>✦</b><span class="outline">Formwork</span><b>✦</b><span>Concrete mixers</span><b>✦</b><span class="outline">Compactors</span><b>✦</b><span>Generators</span><b>✦</b>
-        </div>
+    <!-- Fleet -->
+    <section class="section container" id="fleet">
+      <div class="section-head reveal">
+        <p class="eyebrow">The fleet</p>
+        <h2>Every machine a site needs.</h2>
       </div>
-    </section>
-
-    <!-- Numbers that are true by design (from the fee rules) -->
-    <section class="facts container">
-      <div class="fact reveal"><p class="fact-n"><span class="naira">₦</span><span data-count="0">0</span></p><p class="muted">to list your equipment</p></div>
-      <div class="fact reveal"><p class="fact-n"><span data-count="100">0</span>%</p><p class="muted">of your payment held until the machine is back</p></div>
-      <div class="fact reveal"><p class="fact-n"><span data-count="10">0</span>%</p><p class="muted">damage waiver instead of a huge deposit</p></div>
-      <div class="fact reveal"><p class="fact-n"><span data-count="24">0</span>/7</p><p class="muted">booking on the web and WhatsApp</p></div>
-    </section>
-
-    <!-- FLEET: pinned horizontal scroll -->
-    <section class="fleet" id="fleet">
-      <div class="fleet-pin">
-        <div class="container fleet-head">
-          <p class="eyebrow">The fleet</p>
-          <h2 class="h2">Every machine <br /><span class="accent">a site needs.</span></h2>
-        </div>
-        <div class="fleet-rail" data-rail>
-          <a class="card glass-light" data-app="/equipment?category=excavators"><span class="card-n">01</span><h3>Excavators</h3><p>Digging, trenching and breaking. 20 t class with operator.</p><span class="card-price">from <span class="naira">₦</span>290k/day</span></a>
-          <a class="card glass-light" data-app="/equipment?category=cranes"><span class="card-n">02</span><h3>Cranes</h3><p>Mobile cranes with a rigger, for lifts across Lagos.</p><span class="card-price">from <span class="naira">₦</span>700k/day</span></a>
-          <a class="card glass-light" data-app="/equipment?category=loaders"><span class="card-n">03</span><h3>Loaders &amp; backhoes</h3><p>Loading, site clearing and trenching in one machine.</p><span class="card-price">from <span class="naira">₦</span>180k/day</span></a>
-          <a class="card glass-light" data-app="/equipment?category=tippers"><span class="card-n">04</span><h3>Tippers &amp; trucks</h3><p>Sand, laterite and debris haulage within Lagos.</p><span class="card-price">from <span class="naira">₦</span>120k/day</span></a>
-          <a class="card glass-light" data-app="/equipment?category=scaffolding"><span class="card-n">05</span><h3>Scaffolding</h3><p>H-frame sets with braces, base jacks and planks.</p><span class="card-price">from <span class="naira">₦</span>30k/day</span></a>
-          <a class="card glass-light" data-app="/equipment?category=mixers"><span class="card-n">06</span><h3>Concrete mixers</h3><p>Diesel, towable. Ideal for slabs and columns.</p><span class="card-price">from <span class="naira">₦</span>25k/day</span></a>
-          <a class="card glass-light" data-app="/equipment?category=compactors"><span class="card-n">07</span><h3>Compactors</h3><p>Plate compactors for interlocking and sub-base.</p><span class="card-price">from <span class="naira">₦</span>18k/day</span></a>
-          <a class="card glass-light" data-app="/equipment?category=power"><span class="card-n">08</span><h3>Generators &amp; pumps</h3><p>Soundproof diesel power and dewatering on site.</p><span class="card-price">from <span class="naira">₦</span>35k/day</span></a>
-          <a class="card card-cta" data-app="/equipment"><h3>See the full fleet</h3><span class="arrow" aria-hidden="true">→</span></a>
-        </div>
-        <div class="container"><div class="rail-progress"><span data-rail-bar></span></div></div>
+      <div class="fleet">
+        <a class="fleet-item reveal" data-app="/equipment?category=excavators"><h3>Excavators</h3><p>From ₦290k / day</p></a>
+        <a class="fleet-item reveal" data-app="/equipment?category=cranes"><h3>Cranes</h3><p>From ₦700k / day</p></a>
+        <a class="fleet-item reveal" data-app="/equipment?category=loaders"><h3>Loaders &amp; backhoes</h3><p>From ₦180k / day</p></a>
+        <a class="fleet-item reveal" data-app="/equipment?category=tippers"><h3>Tippers &amp; trucks</h3><p>From ₦120k / day</p></a>
+        <a class="fleet-item reveal" data-app="/equipment?category=scaffolding"><h3>Scaffolding</h3><p>From ₦30k / day</p></a>
+        <a class="fleet-item reveal" data-app="/equipment?category=mixers"><h3>Concrete mixers</h3><p>From ₦25k / day</p></a>
+        <a class="fleet-item reveal" data-app="/equipment?category=compactors"><h3>Compactors</h3><p>From ₦18k / day</p></a>
+        <a class="fleet-item reveal" data-app="/equipment?category=power"><h3>Generators &amp; pumps</h3><p>From ₦35k / day</p></a>
       </div>
+      <a class="text-link reveal" data-app="/equipment">See all equipment →</a>
     </section>
 
-    <!-- HOW IT WORKS: sticky steps -->
-    <section class="how dark" id="how">
-      <div class="orbs soft" aria-hidden="true"><i class="orb o2"></i><i class="orb o3"></i></div>
-      <div class="container how-grid">
-        <div class="how-sticky">
+    <!-- How it works -->
+    <section class="section section-tint" id="how">
+      <div class="container">
+        <div class="section-head reveal">
           <p class="eyebrow">How it works</p>
-          <h2 class="h2">Four steps. <br /><span class="accent">No phone tag.</span></h2>
-          <div class="how-meter" aria-hidden="true"><span data-how-bar></span></div>
+          <h2>Four steps, no phone tag.</h2>
         </div>
         <ol class="steps">
-          <li class="step glass reveal"><span class="step-n">01</span><h3>Find it</h3><p>Search by machine or area. Every listing shows the daily rate and the full cost before you book.</p></li>
-          <li class="step glass reveal"><span class="step-n">02</span><h3>Book and pay</h3><p>Request your dates and pay by card or transfer through Paystack. You can also book over WhatsApp.</p></li>
-          <li class="step glass reveal"><span class="step-n">03</span><h3>Delivered to site</h3><p>We confirm with the owner, arrange haulage and send a vetted operator with heavy plant if you need one.</p></li>
-          <li class="step glass reveal"><span class="step-n">04</span><h3>Return and release</h3><p>When the machine comes back in good shape, your deposit is refunded and the owner is paid.</p></li>
+          <li class="reveal"><span class="step-n">01</span><h3>Find it</h3><p>Search by machine or area. Every listing shows the full cost before you book.</p></li>
+          <li class="reveal"><span class="step-n">02</span><h3>Book and pay</h3><p>Pay by card or transfer through Paystack, on the web or over WhatsApp.</p></li>
+          <li class="reveal"><span class="step-n">03</span><h3>Delivered</h3><p>We arrange haulage and a vetted operator for heavy plant if you need one.</p></li>
+          <li class="reveal"><span class="step-n">04</span><h3>Return</h3><p>Once the machine is back in good shape, your deposit is refunded.</p></li>
         </ol>
       </div>
     </section>
 
-    <!-- PROMISES: glass bento -->
-    <section class="promises container" aria-labelledby="promises-h">
-      <div class="section-head">
+    <!-- Why -->
+    <section class="section container">
+      <div class="section-head reveal">
         <p class="eyebrow">Why PrimeMach</p>
-        <h2 class="h2" id="promises-h">Hire like it's <span class="accent-ink">2026.</span></h2>
+        <h2>Hiring, without the guesswork.</h2>
       </div>
-      <div class="bento">
-        <article class="tile tile-big glass-light reveal">
-          <div class="tile-art" aria-hidden="true"><div class="hazard-bar"></div></div>
-          <h3>Prices up front</h3>
-          <p>Every listing shows a daily rate and what you'll pay in total. No "call for price".</p>
-        </article>
-        <article class="tile glass-light reveal"><h3>Damage protection</h3><p>A 10% waiver covers accidental damage, so you avoid a huge deposit.</p></article>
-        <article class="tile glass-light reveal"><h3>Paid safely</h3><p>Paystack checkout. Owners are paid only after the equipment is back and inspected.</p></article>
-        <article class="tile tile-wide tile-dark reveal"><h3>Delivered across Lagos</h3><p>Lekki to Ikorodu, Apapa to Ikeja. We arrange haulage and operators so you can keep building.</p></article>
+      <div class="promises">
+        <article class="reveal"><h3>Prices up front</h3><p>A daily rate and a full total on every listing. No "call for price".</p></article>
+        <article class="reveal"><h3>Damage protection</h3><p>A 10% waiver covers accidental damage, so you avoid a large deposit.</p></article>
+        <article class="reveal"><h3>Paid safely</h3><p>Owners are paid only after the equipment is back and inspected.</p></article>
       </div>
     </section>
 
-    <!-- WHATSAPP -->
-    <section class="wa container">
-      <div class="wa-copy">
-        <p class="eyebrow">Book on WhatsApp</p>
-        <h2 class="h2">Text us like <br />you text <span class="accent-ink">your foreman.</span></h2>
-        <p class="lead-ink">Send "Hi" to see the menu, pick a machine, then send your start date and number of days. We reply with a quote and a secure payment link.</p>
-        <a class="btn btn-ink magnetic" data-wa>Chat on WhatsApp</a>
-        <a class="btn btn-ghost" data-app="/equipment" data-wa-fallback>Book on the web</a>
-      </div>
-      <div class="phone glass-light reveal" aria-label="Example WhatsApp chat">
-        <div class="phone-bar"><img src="assets/logo-mark.svg" alt="" width="28" height="28" /><span>PrimeMach</span></div>
-        <div class="chat" data-chat>
-          <p class="msg me">Hi</p>
-          <p class="msg them">Welcome to PrimeMach. Reply with a number: 1 Excavators, 2 Cranes, 3 Loaders…</p>
-          <p class="msg me">1</p>
-          <p class="msg them">7 · CAT 320D excavator, Ikorodu · ₦290,000/day. Reply "book 7" to hire it.</p>
-          <p class="msg me">book 7</p>
-          <p class="msg them">Send your start date and days, e.g. 25/11 5</p>
-          <p class="msg me">2/12 5</p>
-          <p class="msg them">Total ₦1,957,500 incl. waiver and refundable deposit. Pay securely here →</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- OWNERS -->
-    <section class="owners dark" id="owners">
-      <div class="orbs soft" aria-hidden="true"><i class="orb o1"></i></div>
-      <div class="container owners-grid">
-        <div>
+    <!-- Owners -->
+    <section class="section container" id="owners">
+      <div class="owners dark reveal">
+        <div class="glow glow-sm" aria-hidden="true"></div>
+        <div class="owners-copy">
           <p class="eyebrow">For equipment owners</p>
-          <h2 class="h2">Idle machines <br /><span class="accent">earn nothing.</span></h2>
-          <p class="lead">List free. We find contractors on the web and on WhatsApp, collect payment before anything leaves your yard, and protect your machine.</p>
-          <a class="btn btn-brand magnetic" data-app="/list">List your equipment</a>
+          <h2>Idle machines earn nothing.</h2>
+          <p class="lead">List free. We find contractors, collect payment before anything leaves your yard, and protect your machine. You pay 12% on heavy plant and 20% on small tools, and keep all operator pay.</p>
         </div>
-        <div class="rates">
-          <div class="rate glass reveal"><p class="rate-n">12%</p><p>commission on heavy plant, taken from the rental</p></div>
-          <div class="rate glass reveal"><p class="rate-n">20%</p><p>on small tools and site equipment</p></div>
-          <div class="rate glass reveal"><p class="rate-n">100%</p><p>of operator pay goes to you</p></div>
-        </div>
+        <a class="btn btn-brand" data-app="/list">List your equipment</a>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section class="faq container" id="faq">
-      <div class="section-head">
+    <section class="section container faq" id="faq">
+      <div class="section-head reveal">
         <p class="eyebrow">Questions</p>
-        <h2 class="h2">Good to know.</h2>
+        <h2>Good to know.</h2>
       </div>
-      <div class="faq-list">
-        <details class="glass-light"><summary>What does the total include?</summary><p>The rental, a 5% service fee, the 10% damage waiver if you keep it on, and a refundable deposit. Delivery is quoted separately once haulage is arranged.</p></details>
-        <details class="glass-light"><summary>Can I hire without the damage waiver?</summary><p>Yes. The deposit is then higher: three days' rent or 15% of the equipment value, whichever is more.</p></details>
-        <details class="glass-light"><summary>When is my deposit refunded?</summary><p>After the equipment is returned and inspected. The owner is paid at the same point, so everyone has a reason to look after the machine.</p></details>
-        <details class="glass-light"><summary>Do you supply operators?</summary><p>Many heavy machines can come with a vetted operator for a daily rate shown on the listing.</p></details>
-        <details class="glass-light"><summary>Which areas do you cover?</summary><p>All of Lagos, including Lekki, Ajah, Ikeja, Ikorodu and Apapa.</p></details>
-      </div>
-    </section>
-
-    <!-- FINAL CTA -->
-    <section class="final dark">
-      <div class="orbs" aria-hidden="true"><i class="orb o1"></i><i class="orb o3"></i></div>
-      <div class="container final-inner">
-        <h2 class="mega reveal">Ready to <span class="accent">break ground?</span></h2>
-        <a class="btn btn-brand btn-xl magnetic" data-app="/equipment">Browse equipment</a>
+      <div class="faq-list reveal">
+        <details><summary>What does the total include?</summary><p>The rental, a 5% service fee, the 10% damage waiver if you keep it on, and a refundable deposit. Delivery is quoted separately once haulage is arranged.</p></details>
+        <details><summary>Can I hire without the damage waiver?</summary><p>Yes. The deposit is then higher: three days' rent or 15% of the equipment value, whichever is more.</p></details>
+        <details><summary>When is my deposit refunded?</summary><p>After the equipment is returned and inspected. The owner is paid at the same point.</p></details>
+        <details><summary>Can I book on WhatsApp?</summary><p>Yes. Send "Hi", pick a machine, then send your start date and number of days. We reply with a quote and a secure payment link.</p></details>
+        <details><summary>Which areas do you cover?</summary><p>All of Lagos, including Lekki, Ajah, Ikeja, Ikorodu and Apapa.</p></details>
       </div>
     </section>
   </main>
 
-  <footer class="footer dark">
+  <footer class="footer">
     <div class="container footer-grid">
       <div>
-        <a href="#top" class="brand"><img src="assets/logo-mark.svg" alt="" width="34" height="34" /><span class="brand-word">PRIMEMACH</span></a>
+        <a href="#top" class="brand"><img src="assets/logo-mark.svg" alt="" width="32" height="32" /><span class="wordmark">PRIMEMACH</span></a>
         <p class="muted small mt">PrimeMach Equipments · Lagos, Nigeria</p>
       </div>
       <ul class="footer-links">
         <li><a data-app="/equipment">Browse equipment</a></li>
         <li><a data-app="/list">List equipment</a></li>
+        <li><a data-wa>WhatsApp</a></li>
         <li><a data-email></a></li>
       </ul>
     </div>
-    <p class="footer-word" aria-hidden="true">PRIMEMACH</p>
     <div class="container footer-base small muted">
       <span>© <span data-year></span> PrimeMach Equipments</span>
-      <span>Typeface: <a href="https://fontstruct.com/fontstructions/show/2075193" rel="noopener">Polarix</a> by Alex Richards, CC BY-SA 3.0</span>
+      <span>Wordmark set in <a href="https://fontstruct.com/fontstructions/show/2075715" rel="noopener">Polarix X</a> by Alex Richards, CC BY-SA 3.0</span>
     </div>
   </footer>
 </body>
