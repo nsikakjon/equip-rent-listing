@@ -10,5 +10,5 @@
 window.PRIMEMACH = {
   appUrl: "https://app.primemach.ng",
   whatsapp: "",
-  email: "hello@primemach.ng",
+  email: "support@primemach.ng",
 };
