@@ -1,0 +1,13 @@
+{
+  "name": "primemach-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PrimeMach marketing site (static HTML/CSS/JS, no framework)",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
