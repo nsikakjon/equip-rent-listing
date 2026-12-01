@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PrimeMach">
-  <rect width="64" height="64" rx="14" fill="#1c1b18"/>
-  <!-- Stem with a cut foot, like a machine track -->
-  <path d="M17 13h10v33l-10 6z" fill="#f2b705"/>
-  <!-- Bowl, split from the stem like a hydraulic joint -->
-  <path fill="#f2b705" fill-rule="evenodd" d="M30 13h6a12.5 12.5 0 0 1 0 25h-6zM30 21.5h5.5a4 4 0 0 1 0 8H30z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="PrimeMach">
+  <rect width="100" height="100" rx="22" fill="#1c1b18"/>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset=".55" stop-color="#f2b705"/><stop offset="1" stop-color="#b98700"/></linearGradient></defs><g transform="translate(8 0) skewX(-12)" fill="url(#g)">
+<path d="M30 18h16v52l-16 12z"/>
+<path fill-rule="evenodd" d="M50 18h14a20 20 0 0 1 0 40H50zM50 30h13a8 8 0 0 1 0 16H50z"/></g>
 </svg>
