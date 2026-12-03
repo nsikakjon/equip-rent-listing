@@ -29,7 +29,7 @@ function Logo() {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="PrimeMach home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-mark.svg" alt="" width={32} height={32} className="rounded-lg" />
+      <img src="/logo-mark.png" alt="" width={32} height={32} className="rounded-lg" />
       <span className="text-base font-bold tracking-[0.08em] max-sm:hidden">PRIMEMACH</span>
     </Link>
   );
