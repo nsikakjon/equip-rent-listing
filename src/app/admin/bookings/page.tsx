@@ -2,7 +2,9 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { paystackConfigured } from "@/lib/paystack";
 import type { Booking } from "@/lib/types";
-import { releasePayout, setBookingStatus } from "../actions";
+import { instantPayoutFee } from "@/lib/growth";
+import { COVER_LABEL, coverTierOf, DELIVERY_ESTIMATE, deliveryPrice, FEES } from "@/lib/pricing";
+import { releaseInstantPayout, releasePayout, setBookingStatus, setDeliveryQuote } from "../actions";
 import { loadAdminData } from "../data";
 import { Flash, MarketerTag, Naira, PageHead, Pill, SmallButton, Table, Td, WhatsApp, one, when, type AdminSearch } from "../ui";
 
@@ -18,7 +20,8 @@ export default async function AdminBookings({ searchParams }: { searchParams: Ad
   const channel = one(sp.channel);
   const marketer = one(sp.marketer).toUpperCase();
   const phone = one(sp.phone);
-  const { bookings, listings, owners, marketers } = await loadAdminData();
+  const { bookings, listings, owners, marketers, categories } = await loadAdminData();
+  const kindOf = new Map(categories.map((c) => [c.slug, c.kind]));
   const listingById = new Map(listings.map((l) => [l.id, l]));
   const ownerById = new Map(owners.map((o) => [o.id, o]));
   const paystack = paystackConfigured();
@@ -78,7 +81,7 @@ export default async function AdminBookings({ searchParams }: { searchParams: Ad
               <Td className="whitespace-nowrap">
                 {b.start_date} · {b.days}d
                 <p className="text-xs text-muted">
-                  {[b.with_operator && "operator", b.wants_delivery && "delivery", b.damage_waiver ? "waiver" : "deposit"].filter(Boolean).join(" · ")}
+                  {[b.with_operator && "operator", b.wants_delivery && "delivery", COVER_LABEL[coverTierOf(b.damage_waiver, b.cover_tier)]].filter(Boolean).join(" · ")}
                 </p>
                 {b.site_address && <p className="max-w-[12rem] whitespace-normal text-xs text-muted">{b.site_address}</p>}
               </Td>
@@ -87,6 +90,22 @@ export default async function AdminBookings({ searchParams }: { searchParams: Ad
                 <p className="text-muted">Ours <Naira kobo={b.commission_kobo + b.service_fee_kobo + b.waiver_kobo} /></p>
                 <p className="text-muted">Owner <Naira kobo={b.owner_payout_kobo} /></p>
                 {b.deposit_kobo > 0 && <p className="text-muted">Deposit <Naira kobo={b.deposit_kobo} /></p>}
+                {b.delivery_kobo != null && <p className="text-muted">Delivery <Naira kobo={b.delivery_kobo} />{b.delivery_cost_kobo != null && <> (cost <Naira kobo={b.delivery_cost_kobo} />)</>}</p>}
+                {b.wants_delivery && b.delivery_kobo == null && ["requested", "confirmed"].includes(b.status) && (
+                  <details className="mt-1">
+                    <summary className="cursor-pointer text-muted">Quote delivery</summary>
+                    <form action={setDeliveryQuote} className="mt-1 flex flex-wrap gap-1.5">
+                      <input type="hidden" name="reference" value={b.reference} />
+                      <input type="hidden" name="back" value={BACK} />
+                      <input name="haulage" required placeholder="Haulage cost ₦" className="field !w-32 !px-3 !py-1.5 !text-xs" />
+                      <SmallButton>Add +{FEES.deliveryMarginRate * 100}%</SmallButton>
+                    </form>
+                    <p className="mt-1 text-muted">
+                      Typical: {DELIVERY_ESTIMATE[kindOf.get(l?.category_slug ?? "") ?? "heavy_plant"].vehicle}, renter pays from{" "}
+                      <Naira kobo={deliveryPrice(DELIVERY_ESTIMATE[kindOf.get(l?.category_slug ?? "") ?? "heavy_plant"].fromKobo)} />
+                    </p>
+                  </details>
+                )}
               </Td>
               <Td>
                 <Pill status={b.status} />
@@ -94,7 +113,27 @@ export default async function AdminBookings({ searchParams }: { searchParams: Ad
                 {b.payout_reference && <p className="mt-1 max-w-[10rem] break-all text-xs text-muted">payout {b.payout_reference}</p>}
               </Td>
               <Td><MarketerTag code={b.marketer_code} /></Td>
-              <Td><NextStep b={b} paystack={paystack} ownerReady={Boolean(owner?.paystack_recipient_code) || Boolean(l?.is_own_inventory)} /></Td>
+              <Td>
+                <NextStep b={b} paystack={paystack} ownerReady={Boolean(owner?.paystack_recipient_code) || Boolean(l?.is_own_inventory)} />
+                {b.status === "on_hire" && owner?.instant_payout && !b.payout_reference && b.owner_payout_kobo > 0 && (
+                  <div className="mt-2 text-xs">
+                    <p className="text-muted">Owner wants instant payout: <Naira kobo={b.owner_payout_kobo - instantPayoutFee(b.owner_payout_kobo)} /> after fee.</p>
+                    {paystack && owner.paystack_recipient_code && (
+                      <form action={releaseInstantPayout} className="mt-1">
+                        <input type="hidden" name="reference" value={b.reference} />
+                        <input type="hidden" name="back" value={BACK} />
+                        <SmallButton tone="brand">Pay owner now via Paystack</SmallButton>
+                      </form>
+                    )}
+                    <form action={releaseInstantPayout} className="mt-1 flex gap-1.5">
+                      <input type="hidden" name="reference" value={b.reference} />
+                      <input type="hidden" name="back" value={BACK} />
+                      <input name="manualRef" required placeholder="Transfer ref" className="field !w-28 !px-3 !py-1.5 !text-xs" />
+                      <SmallButton>Record early payout</SmallButton>
+                    </form>
+                  </div>
+                )}
+              </Td>
             </tr>
           );
         })}
@@ -143,6 +182,15 @@ function NextStep({ b, paystack, ownerReady }: { b: Booking; paystack: boolean; 
     case "on_hire":
       return <Move reference={r} status="returned" label="Returned and inspected" brand />;
     case "returned":
+      if (b.payout_reference) {
+        return (
+          <form action={releasePayout}>
+            <input type="hidden" name="reference" value={r} />
+            <input type="hidden" name="back" value={BACK} />
+            <SmallButton tone="brand">Close (owner paid early)</SmallButton>
+          </form>
+        );
+      }
       if (b.owner_payout_kobo <= 0) {
         return (
           <form action={releasePayout}>

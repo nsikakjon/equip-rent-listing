@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ListingCard } from "@/components/ListingCard";
+import { listingPerks, ownerPerks, rankListings } from "@/lib/growth";
+import { loadPerks } from "@/lib/perks-server";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +12,8 @@ export default async function Browse({ searchParams }: PageProps<"/equipment">) 
   const sp = await searchParams;
   const filter = { category: one(sp.category), area: one(sp.area), q: one(sp.q) };
   const store = getStore();
-  const [categories, listings] = await Promise.all([store.listCategories(), store.listListings(filter, 60)]);
+  const [categories, found, perks] = await Promise.all([store.listCategories(), store.listListings(filter, 60), loadPerks(store)]);
+  const listings = rankListings(found, perks, filter);
   const catName = new Map(categories.map((c) => [c.slug, c.name]));
   const heading = filter.category ? catName.get(filter.category) ?? "Equipment" : "All equipment";
 
@@ -50,6 +53,7 @@ export default async function Browse({ searchParams }: PageProps<"/equipment">) 
             ))}
           </ul>
         </nav>
+        <Link href="/featured" className="block text-sm text-muted hover:text-foreground">★ Featured machines</Link>
       </aside>
       <section>
         <h1 className="mb-2 text-2xl md:text-3xl">{heading}</h1>
@@ -60,8 +64,15 @@ export default async function Browse({ searchParams }: PageProps<"/equipment">) 
         </p>
         {listings.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {listings.map((l) => (
-              <ListingCard key={l.id} listing={l} categoryName={catName.get(l.category_slug) ?? ""} />
+            {listings.map(({ listing: l, tag }) => (
+              <ListingCard
+                key={l.id}
+                listing={l}
+                categoryName={catName.get(l.category_slug) ?? ""}
+                tag={tag}
+                perks={listingPerks(perks, l.id)}
+                gold={ownerPerks(perks, l.owner_id).gold}
+              />
             ))}
           </div>
         ) : (

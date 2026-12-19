@@ -1,4 +1,4 @@
-import type { Booking, Listing, Marketer, Owner } from "../types";
+import type { Booking, Listing, Marketer, Owner, Promotion } from "../types";
 
 /** Bookings where the renter has paid (money has come in). */
 export const PAID_STATUSES: Booking["status"][] = ["paid", "on_hire", "returned", "payout_released"];
@@ -60,6 +60,11 @@ export interface DashboardStats {
     payoutsReleasedKobo: number;
     depositsHeldKobo: number;
     marketerEarnedKobo: number;
+    /** Instant payout fees kept. */
+    payoutFeesKobo: number;
+    /** Paid owner products: featured spots, plans, badges, inspections... */
+    growthKobo: number;
+    deliveryMarginKobo: number;
   };
   last30d: { listings: number; bookings: number; paidBookings: number; collectedKobo: number; revenueKobo: number };
   marketers: MarketerRow[];
@@ -74,11 +79,16 @@ export function computeStats(
   owners: Owner[],
   marketers: Marketer[],
   now: Date = new Date(),
+  promotions: Promotion[] = [],
 ): DashboardStats {
   const since = now.getTime() - 30 * DAY;
   const recent = (iso: string | null | undefined) => Boolean(iso) && new Date(iso as string).getTime() >= since;
   const paid = bookings.filter(isPaid);
-  const revenue = (b: Booking) => b.commission_kobo + b.service_fee_kobo + b.waiver_kobo;
+  const deliveryMargin = (b: Booking) =>
+    b.delivery_kobo != null && b.delivery_cost_kobo != null ? Math.max(0, b.delivery_kobo - b.delivery_cost_kobo) : 0;
+  const revenue = (b: Booking) =>
+    b.commission_kobo + b.service_fee_kobo + b.waiver_kobo + (b.payout_fee_kobo ?? 0) + deliveryMargin(b);
+  const paidPromos = promotions.filter((p) => p.paid_at && p.status !== "cancelled" && p.amount_kobo > 0);
   const collected = (b: Booking) => b.total_due_kobo; // what went through Paystack (delivery is settled separately)
 
   const byStatus = {
@@ -151,6 +161,7 @@ export function computeStats(
   const sum = (xs: Booking[], f: (b: Booking) => number) => xs.reduce((a, b) => a + f(b), 0);
   const heldStatuses: Booking["status"][] = ["paid", "on_hire", "returned"];
   const held = paid.filter((b) => heldStatuses.includes(b.status));
+  const ownerHeld = held.filter((b) => !b.payout_reference); // instant payouts have already left
   const marketerRows = [...rows.values()].sort((a, b) => b.paidRentalKobo - a.paidRentalKobo || b.listings - a.listings);
 
   return {
@@ -176,21 +187,29 @@ export function computeStats(
     },
     money: {
       collectedKobo: sum(paid, collected),
-      revenueKobo: sum(paid, revenue),
+      revenueKobo: sum(paid, revenue) + paidPromos.reduce((a, p) => a + p.amount_kobo, 0),
       commissionKobo: sum(paid, (b) => b.commission_kobo),
       serviceFeeKobo: sum(paid, (b) => b.service_fee_kobo),
       waiverKobo: sum(paid, (b) => b.waiver_kobo),
-      payoutsDueKobo: sum(held, (b) => b.owner_payout_kobo),
-      payoutsReleasedKobo: sum(paid.filter((b) => b.status === "payout_released"), (b) => b.owner_payout_kobo),
+      payoutsDueKobo: sum(ownerHeld, (b) => b.owner_payout_kobo),
+      payoutsReleasedKobo: sum(
+        paid.filter((b) => b.status === "payout_released" || b.payout_reference),
+        (b) => b.owner_payout_kobo - (b.payout_fee_kobo ?? 0),
+      ),
       depositsHeldKobo: sum(held, (b) => b.deposit_kobo),
       marketerEarnedKobo: marketerRows.reduce((a, r) => a + r.earnedKobo, 0),
+      payoutFeesKobo: sum(paid, (b) => b.payout_fee_kobo ?? 0),
+      growthKobo: paidPromos.reduce((a, p) => a + p.amount_kobo, 0),
+      deliveryMarginKobo: sum(paid, deliveryMargin),
     },
     last30d: {
       listings: listings.filter((l) => recent(l.created_at)).length,
       bookings: bookings.filter((b) => recent(b.created_at)).length,
       paidBookings: paid.filter((b) => recent(b.paid_at ?? b.created_at)).length,
       collectedKobo: sum(paid.filter((b) => recent(b.paid_at ?? b.created_at)), collected),
-      revenueKobo: sum(paid.filter((b) => recent(b.paid_at ?? b.created_at)), revenue),
+      revenueKobo:
+        sum(paid.filter((b) => recent(b.paid_at ?? b.created_at)), revenue) +
+        paidPromos.filter((p) => recent(p.paid_at)).reduce((a, p) => a + p.amount_kobo, 0),
     },
     marketers: marketerRows,
     renters: [...renters.values()].sort((a, b) => b.lastAt.localeCompare(a.lastAt)),

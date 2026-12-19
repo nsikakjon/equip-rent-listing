@@ -1,4 +1,4 @@
-import type { Category, Listing, Marketer, Owner } from "../types";
+import type { Category, Listing, Marketer, Owner, Promotion } from "../types";
 
 // Mirrors supabase/seed.sql, plus a few sample third-party listings for the demo.
 export const DEMO_CATEGORIES: Category[] = [
@@ -23,6 +23,11 @@ export const DEMO_OWNERS: Owner[] = [
     email: null,
     verified: true,
     created_at: "2026-11-18T00:00:00.000Z",
+    slug: "demo-plant-hire",
+    bio: "Excavators, cranes and trucks across Lagos since 2012. Operators supplied.",
+    // Demo only: open /owner/demo-owner to see the owner portal without Supabase.
+    portal_token: "demo-owner",
+    instant_payout: false,
   },
 ];
 
@@ -70,3 +75,26 @@ export const DEMO_LISTINGS: Listing[] = [
   listing({ owner_id: owner, is_own_inventory: false, category_slug: "loaders", title: "JCB 3CX backhoe loader", description: "Trenching, loading and site clearing.", area: "Lekki", daily_rate_kobo: N(180_000), equipment_value_kobo: N(45_000_000), operator_available: true, operator_daily_kobo: N(10_000) }),
   listing({ owner_id: owner, is_own_inventory: false, category_slug: "tippers", title: "30 t tipper truck", description: "Sand, laterite and debris haulage within Lagos.", area: "Ikeja", daily_rate_kobo: N(120_000), equipment_value_kobo: N(35_000_000) }),
 ];
+
+/** Sample paid products so the Featured strip, badges and banner show in demo mode. */
+export function demoPromotions(now: Date = new Date()): Promotion[] {
+  const day = 24 * 60 * 60 * 1000;
+  const start = new Date(now.getTime() - day).toISOString();
+  const end = (days: number) => new Date(now.getTime() + days * day).toISOString();
+  const base = {
+    owner_id: owner, quantity: 1, status: "active" as const, keywords: null, headline: null, starts_at: start,
+    payment_reference: "demo", paid_at: start, admin_note: "Demo data", created_at: start,
+  };
+  return [
+    { ...base, id: "demo-p1", reference: "PMG-DEMO0001", listing_id: 7, kind: "featured", amount_kobo: N(7_500), ends_at: end(6) },
+    { ...base, id: "demo-p2", reference: "PMG-DEMO0002", listing_id: 8, kind: "category_top", amount_kobo: N(12_000), ends_at: end(6) },
+    { ...base, id: "demo-p3", reference: "PMG-DEMO0003", listing_id: 9, kind: "sponsored", quantity: 7, amount_kobo: N(17_500), keywords: "loader backhoe lekki", ends_at: end(6) },
+    { ...base, id: "demo-p4", reference: "PMG-DEMO0004", listing_id: null, kind: "pro", amount_kobo: N(15_000), ends_at: end(29) },
+    { ...base, id: "demo-p5", reference: "PMG-DEMO0005", listing_id: null, kind: "gold", amount_kobo: N(75_000), ends_at: end(364) },
+    { ...base, id: "demo-p6", reference: "PMG-DEMO0006", listing_id: 7, kind: "inspection", amount_kobo: N(20_000), ends_at: end(364) },
+    {
+      ...base, id: "demo-p7", reference: "PMG-DEMO0007", listing_id: null, kind: "banner", amount_kobo: N(60_000),
+      headline: "Dry-season building rush: excavators and cranes ready this week", ends_at: end(6),
+    },
+  ];
+}

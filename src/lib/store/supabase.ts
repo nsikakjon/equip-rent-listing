@@ -1,11 +1,17 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Booking, Category, Listing, Marketer, Owner } from "../types";
+import type { Booking, Category, FinanceLead, Listing, Marketer, Owner, Promotion } from "../types";
 import type { Store } from "./types";
 
 // Postgres bigint comes back as number for values below 2^53, which covers any naira amount.
 function must<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
   return res.data as T;
+}
+
+/** True when a table or column from a migration that hasn't been applied yet is missing. */
+function missingSchema(error: { message: string; code?: string } | null): boolean {
+  if (!error) return false;
+  return ["42P01", "42703", "PGRST204", "PGRST205"].includes(error.code ?? "") || /does not exist|schema cache/i.test(error.message);
 }
 
 /** Server-side store using the service role key. Never import this from client components. */
@@ -75,7 +81,12 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Store 
       ) as Listing;
     },
     async createBooking(input) {
-      const row = { ...input, marketer_code: input.marketer_code || undefined };
+      // New columns are sent only when they differ from their default, so bookings work before the growth migration runs.
+      const row = {
+        ...input,
+        marketer_code: input.marketer_code || undefined,
+        cover_tier: input.cover_tier === "premium" ? "premium" : undefined,
+      };
       return must(await db.from("equip_bookings").insert(row).select().single()) as Booking;
     },
     async getBookingByReference(reference) {
@@ -140,6 +151,53 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Store 
     },
     async upsertMarketer(m) {
       return must(await db.from("equip_marketers").upsert(m).select().single()) as Marketer;
+    },
+    async getOwnerByPhone(phone) {
+      return must(await db.from("equip_owners").select("*").eq("phone", phone).maybeSingle()) as Owner | null;
+    },
+    async getOwnerByToken(token) {
+      if (!token) return null;
+      const res = await db.from("equip_owners").select("*").eq("portal_token", token).maybeSingle();
+      if (missingSchema(res.error)) return null;
+      return must(res) as Owner | null;
+    },
+    async getOwnerBySlug(slug) {
+      const res = await db.from("equip_owners").select("*").eq("slug", slug).maybeSingle();
+      if (missingSchema(res.error)) return null;
+      return must(res) as Owner | null;
+    },
+    async listPromotions(filter = {}) {
+      let q = db.from("equip_promotions").select("*");
+      if (filter.ownerId) q = q.eq("owner_id", filter.ownerId);
+      const res = await q.order("created_at", { ascending: false }).limit(5000);
+      if (missingSchema(res.error)) return [];
+      return must(res) as Promotion[];
+    },
+    async getPromotion(reference) {
+      const res = await db.from("equip_promotions").select("*").eq("reference", reference).maybeSingle();
+      if (missingSchema(res.error)) return null;
+      return must(res) as Promotion | null;
+    },
+    async createPromotion(input) {
+      return must(await db.from("equip_promotions").insert(input).select().single()) as Promotion;
+    },
+    async updatePromotion(reference, patch) {
+      return must(
+        await db.from("equip_promotions").update(patch).eq("reference", reference).select().maybeSingle(),
+      ) as Promotion | null;
+    },
+    async createFinanceLead(input) {
+      return must(await db.from("equip_finance_leads").insert(input).select().single()) as FinanceLead;
+    },
+    async listFinanceLeads() {
+      const res = await db.from("equip_finance_leads").select("*").order("created_at", { ascending: false }).limit(2000);
+      if (missingSchema(res.error)) return [];
+      return must(res) as FinanceLead[];
+    },
+    async updateFinanceLead(id, patch) {
+      return must(
+        await db.from("equip_finance_leads").update(patch).eq("id", id).select().maybeSingle(),
+      ) as FinanceLead | null;
     },
   };
 }

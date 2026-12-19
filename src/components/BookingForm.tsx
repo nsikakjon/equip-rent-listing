@@ -2,13 +2,24 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { requestBooking, type FormState } from "@/app/actions";
-import { formatNaira, quote } from "@/lib/pricing";
-import type { Listing } from "@/lib/types";
+import { FEES, formatNaira, quote } from "@/lib/pricing";
+import type { CoverTier, Listing } from "@/lib/types";
 
-export function BookingForm({ listing, commissionRate, minDate }: { listing: Listing; commissionRate: number; minDate: string }) {
+export function BookingForm({
+  listing,
+  commissionRate,
+  minDate,
+  deliveryFromKobo,
+}: {
+  listing: Listing;
+  commissionRate: number;
+  minDate: string;
+  deliveryFromKobo?: number;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(requestBooking, {});
   const [days, setDays] = useState(3);
-  const [waiver, setWaiver] = useState(true);
+  const [cover, setCover] = useState<CoverTier>("standard");
+  const waiver = cover !== "none";
   const [operator, setOperator] = useState(false);
 
   const q = useMemo(() => {
@@ -20,10 +31,11 @@ export function BookingForm({ listing, commissionRate, minDate }: { listing: Lis
       isOwnInventory: listing.is_own_inventory,
       equipmentValueKobo: listing.equipment_value_kobo,
       damageWaiver: waiver,
+      coverTier: cover,
       withOperator: operator,
       operatorDailyKobo: listing.operator_daily_kobo,
     });
-  }, [days, waiver, operator, listing, commissionRate]);
+  }, [days, waiver, cover, operator, listing, commissionRate]);
 
   return (
     <form action={action} className="space-y-4">
@@ -50,12 +62,24 @@ export function BookingForm({ listing, commissionRate, minDate }: { listing: Lis
       </div>
 
       <div className="space-y-2 text-sm">
-        <label className="flex items-start gap-2">
-          <input type="checkbox" name="damageWaiver" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} className="mt-0.5" />
-          <span>
-            <strong>Damage waiver</strong> (10% of rental). Covers accidental damage and keeps your deposit low.
-          </span>
-        </label>
+        <fieldset className="space-y-1.5">
+          <legend className="label">Protection</legend>
+          <input type="hidden" name="damageWaiver" value={waiver ? "true" : "false"} />
+          {(
+            [
+              ["standard", `Damage waiver (${FEES.damageWaiverRate * 100}%)`, "Covers accidental damage and keeps your deposit low."],
+              ["premium", `Premium cover (${FEES.premiumCoverRate * 100}%)`, "Damage and theft. Best for machines left on site overnight."],
+              ["none", "No cover", "You pay a bigger refundable deposit instead."],
+            ] as const
+          ).map(([value, title, body]) => (
+            <label key={value} className="flex items-start gap-2">
+              <input type="radio" name="coverTier" value={value} checked={cover === value} onChange={() => setCover(value)} className="mt-1" />
+              <span>
+                <strong>{title}</strong>. {body}
+              </span>
+            </label>
+          ))}
+        </fieldset>
         {listing.operator_available && (
           <label className="flex items-start gap-2">
             <input type="checkbox" name="withOperator" checked={operator} onChange={(e) => setOperator(e.target.checked)} className="mt-0.5" />
@@ -68,7 +92,8 @@ export function BookingForm({ listing, commissionRate, minDate }: { listing: Lis
           <label className="flex items-start gap-2">
             <input type="checkbox" name="wantsDelivery" defaultChecked className="mt-0.5" />
             <span>
-              <strong>Deliver to my site</strong> (quoted separately once haulage is arranged)
+              <strong>Deliver to my site</strong> (quoted before you pay
+              {deliveryFromKobo ? <>, typically from <span className="naira">{formatNaira(deliveryFromKobo)}</span></> : null})
             </span>
           </label>
         )}
@@ -79,7 +104,7 @@ export function BookingForm({ listing, commissionRate, minDate }: { listing: Lis
           <Row label={`Rental (${days} × ${formatNaira(listing.daily_rate_kobo)})`} value={q.rentalKobo} />
           {q.operatorKobo > 0 && <Row label="Operator" value={q.operatorKobo} />}
           <Row label="Service fee (5%)" value={q.serviceFeeKobo} />
-          {q.waiverKobo > 0 && <Row label="Damage waiver" value={q.waiverKobo} />}
+          {q.waiverKobo > 0 && <Row label={cover === "premium" ? "Premium cover" : "Damage waiver"} value={q.waiverKobo} />}
           <Row label="Refundable deposit" value={q.depositKobo} />
           <div className="mt-2 flex justify-between border-t border-white/15 pt-2 text-base font-bold [&_dd]:text-brand">
             <dt>Total to pay</dt>

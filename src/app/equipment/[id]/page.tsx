@@ -2,10 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingForm } from "@/components/BookingForm";
 import { EquipmentTile } from "@/components/EquipmentTile";
-import { Badge } from "@/components/ListingCard";
-import { lagosTodayIso } from "@/lib/bookings";
-import { formatNaira } from "@/lib/pricing";
+import { Badge, GoldBadge } from "@/components/ListingCard";
+import { commissionRateFor, lagosTodayIso } from "@/lib/bookings";
+import { listingPerks, ownerDisplayName, ownerPerks } from "@/lib/growth";
+import { loadPerks } from "@/lib/perks-server";
+import { DELIVERY_ESTIMATE, formatNaira } from "@/lib/pricing";
 import { getStore } from "@/lib/store";
+import { storefrontPath } from "@/lib/storefront";
 
 export const dynamic = "force-dynamic";
 
@@ -14,11 +17,17 @@ export default async function ListingPage({ params }: PageProps<"/equipment/[id]
   const store = getStore();
   const listing = /^\d+$/.test(id) ? await store.getListing(Number(id)) : null;
   if (!listing || listing.status !== "active") notFound();
-  const [category, owner] = await Promise.all([
+  const [category, owner, perks] = await Promise.all([
     store.getCategory(listing.category_slug),
     listing.owner_id ? store.getOwner(listing.owner_id) : null,
+    loadPerks(store),
   ]);
   const minDate = lagosTodayIso();
+  const lp = listingPerks(perks, listing.id);
+  const op = ownerPerks(perks, listing.owner_id);
+  const storefront = owner ? storefrontPath(owner, op) : null;
+  const commissionRate = category ? await commissionRateFor(store, listing, category.commission_rate) : 0;
+  const delivery = DELIVERY_ESTIMATE[category?.kind ?? "heavy_plant"];
 
   return (
     <div className="relative mx-auto max-w-6xl px-4 py-8">
@@ -38,10 +47,21 @@ export default async function ListingPage({ params }: PageProps<"/equipment/[id]
           <h1 className="mt-6 text-2xl md:text-3xl">{listing.title}</h1>
           <p className="mt-1 text-muted">{listing.area}, Lagos</p>
           <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
-            {listing.is_own_inventory ? <Badge>PrimeMach stock</Badge> : owner?.verified && <Badge>Verified owner</Badge>}
+            {op.gold && <GoldBadge />}
+            {listing.is_own_inventory ? <Badge>PrimeMach stock</Badge> : owner?.verified && !op.gold && <Badge>Verified owner</Badge>}
+            {lp.inspected && <Badge>Inspected and certified</Badge>}
             {listing.operator_available && <Badge>Operator available</Badge>}
             {listing.delivery_available && <Badge>Delivery across Lagos</Badge>}
+            {lp.gps && <Badge>GPS tracked</Badge>}
           </div>
+          {owner && storefront && (
+            <p className="mt-3 text-sm">
+              Listed by{" "}
+              <Link href={storefront} className="underline">
+                {ownerDisplayName(owner)}
+              </Link>
+            </p>
+          )}
           {listing.description && <p className="mt-6 max-w-prose leading-relaxed">{listing.description}</p>}
           <div className="mt-8 grid max-w-prose gap-4 text-sm sm:grid-cols-2">
             <Info title="How it works">
@@ -49,9 +69,21 @@ export default async function ListingPage({ params }: PageProps<"/equipment/[id]
               asked for one. Owner contact details are shared once you&apos;ve paid.
             </Info>
             <Info title="Protection">
-              The damage waiver covers accidental damage during your hire. Your deposit is refunded after the equipment is
-              returned and inspected.
+              The damage waiver covers accidental damage during your hire. Premium cover adds theft. Your deposit is refunded
+              after the equipment is returned and inspected.
             </Info>
+            {listing.delivery_available && (
+              <Info title="Delivery">
+                We book the {delivery.vehicle} and quote you before you pay. Typical Lagos delivery starts from{" "}
+                <span className="naira">{formatNaira(delivery.fromKobo)}</span>.
+              </Info>
+            )}
+            {listing.operator_available && (
+              <Info title="Operator">
+                Add a trained operator for <span className="naira">{formatNaira(listing.operator_daily_kobo)}</span> a day. We
+                check their experience before the hire.
+              </Info>
+            )}
           </div>
         </div>
         <aside className="glass-light h-fit rounded-3xl p-6 lg:sticky lg:top-24">
@@ -59,7 +91,7 @@ export default async function ListingPage({ params }: PageProps<"/equipment/[id]
             <span className="text-3xl font-bold">{formatNaira(listing.daily_rate_kobo)}</span>
             <span className="text-muted"> / day</span>
           </p>
-          <BookingForm listing={listing} commissionRate={category?.commission_rate ?? 0} minDate={minDate} />
+          <BookingForm listing={listing} commissionRate={commissionRate} minDate={minDate} deliveryFromKobo={delivery.fromKobo} />
         </aside>
       </div>
     </div>

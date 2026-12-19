@@ -24,7 +24,7 @@ export default async function AdminHome({ searchParams }: { searchParams: AdminS
         <Stat
           label="PrimeMach revenue"
           value={<Naira kobo={s.money.revenueKobo} />}
-          hint={<>Commission <Naira kobo={s.money.commissionKobo} /> · fees <Naira kobo={s.money.serviceFeeKobo} /> · waivers <Naira kobo={s.money.waiverKobo} /></>}
+          hint={<>Commission <Naira kobo={s.money.commissionKobo} /> · fees <Naira kobo={s.money.serviceFeeKobo} /> · cover <Naira kobo={s.money.waiverKobo} /> · <Link className="underline" href="/admin/growth">owner products</Link> <Naira kobo={s.money.growthKobo} /> · delivery <Naira kobo={s.money.deliveryMarginKobo} /> · instant payout <Naira kobo={s.money.payoutFeesKobo} /></>}
         />
         <Stat label="Owner payouts due" value={<Naira kobo={s.money.payoutsDueKobo} />} hint={<>Released so far <Naira kobo={s.money.payoutsReleasedKobo} /></>} />
         <Stat label="Deposits held" value={<Naira kobo={s.money.depositsHeldKobo} />} hint="Refund after return and inspection" />

@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkPassword, endSession, requireAdmin, startSession } from "@/lib/admin/auth";
-import { normalizePhone } from "@/lib/bookings";
+import { normalizePhone, quoteDelivery } from "@/lib/bookings";
+import { instantPayoutFee, newPortalToken, newPromotionReference, PRODUCTS } from "@/lib/growth";
+import { notifyPromotion } from "@/lib/notify";
+import { formatNaira, parseNairaToKobo } from "@/lib/pricing";
+import { goLive } from "@/lib/promotions";
 import {
   createTransferRecipient,
   initiateTransfer,
@@ -12,7 +16,7 @@ import {
 } from "@/lib/paystack";
 import { normalizeMarketerCode } from "@/lib/referral";
 import { getStore } from "@/lib/store";
-import type { Booking, ListingStatus, PayoutDetails } from "@/lib/types";
+import type { Booking, FinanceLeadStatus, ListingStatus, PayoutDetails, ProductKind } from "@/lib/types";
 
 export type LoginState = { error?: string };
 
@@ -113,6 +117,10 @@ export async function releasePayout(fd: FormData): Promise<void> {
       .updateBooking(reference, { status: "payout_released", payout_reference: payoutRef, payout_at: new Date().toISOString() })
       .then(() => back(fd, { ok: note }));
 
+  if (booking.payout_reference) {
+    await store.updateBooking(reference, { status: "payout_released" });
+    back(fd, { ok: `${reference} closed. The owner was already paid early (instant payout).` });
+  }
   if (booking.owner_payout_kobo <= 0 || listing?.is_own_inventory) {
     return done("own-stock", `${reference} closed. Own stock, so there is no owner payout.`);
   }
@@ -199,4 +207,165 @@ export async function saveMarketer(fd: FormData): Promise<void> {
     active: fd.get("active") === "on",
   });
   back(fd, { ok: `${existing ? "Updated" : "Added"} ${name} (${code}).` });
+}
+
+// ---------- Growth: paid owner products ----------
+
+export async function approvePromotion(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const store = getStore();
+  const p = await store.getPromotion(str(fd, "reference"));
+  if (!p) back(fd, { err: "Purchase not found." });
+  if (p.status !== "paid") back(fd, { err: `${p.reference} is ${p.status.replace("_", " ")}, not waiting for approval.` });
+  const live = await goLive(store, p, { force: true });
+  if (live) await notifyPromotion(live, await store.getOwner(live.owner_id));
+  back(fd, { ok: `${p.reference} is live until ${live?.ends_at?.slice(0, 10)}.` });
+}
+
+/** For an owner who paid by bank transfer instead of Paystack. */
+export async function markPromotionPaid(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const store = getStore();
+  const p = await store.getPromotion(str(fd, "reference"));
+  if (!p) back(fd, { err: "Purchase not found." });
+  if (p.status !== "awaiting_payment") back(fd, { err: `${p.reference} is already ${p.status.replace("_", " ")}.` });
+  const paid = await store.updatePromotion(p.reference, {
+    payment_reference: `manual:${str(fd, "paymentRef") || "transfer"}`,
+    paid_at: new Date().toISOString(),
+  });
+  const live = paid && (await goLive(store, paid));
+  if (live) await notifyPromotion(live, await store.getOwner(live.owner_id));
+  back(fd, { ok: `${p.reference} marked paid${live?.status === "active" ? " and live" : ". Approve it once arranged"}.` });
+}
+
+export async function cancelPromotion(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const p = await getStore().updatePromotion(str(fd, "reference"), { status: "cancelled", admin_note: str(fd, "note") || null });
+  if (!p) back(fd, { err: "Purchase not found." });
+  back(fd, { ok: `${p.reference} cancelled. Refund any payment by hand in Paystack.` });
+}
+
+/** Gives an owner a product for free (a launch offer, a make-good) or records one sold offline. */
+export async function grantPromotion(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const store = getStore();
+  const kind = str(fd, "kind") as ProductKind;
+  const product = PRODUCTS[kind];
+  const owner = await store.getOwner(str(fd, "ownerId"));
+  if (!product || !owner) back(fd, { err: "Choose an owner and a product." });
+  const quantity = Number(str(fd, "quantity") || product.min);
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > Math.max(product.max, 12)) back(fd, { err: "Quantity doesn't look right." });
+  let listingId: number | null = null;
+  if (product.perListing) {
+    const listing = await store.getListing(Number(str(fd, "listingId")));
+    if (!listing || listing.owner_id !== owner.id) back(fd, { err: `Give a listing number that belongs to ${owner.name}.` });
+    listingId = listing.id;
+  }
+  const headline = kind === "banner" ? str(fd, "headline") || null : null;
+  if (kind === "banner" && !headline) back(fd, { err: "A banner needs a headline." });
+  const amountRaw = str(fd, "amount");
+  const amount = amountRaw ? parseNairaToKobo(amountRaw) : 0;
+  if (amount === null) back(fd, { err: "Enter the amount in naira, or 0 for free." });
+  let created;
+  try {
+    created = await store.createPromotion({
+      reference: newPromotionReference(),
+      owner_id: owner.id,
+      listing_id: listingId,
+      kind,
+      quantity,
+      amount_kobo: amount,
+      keywords: kind === "sponsored" ? str(fd, "keywords") || null : null,
+      headline,
+      admin_note: str(fd, "note") || (amount ? "Sold offline" : "Free"),
+      payment_reference: amount ? `manual:${str(fd, "paymentRef") || "offline"}` : "comp",
+      paid_at: new Date().toISOString(),
+    });
+  } catch (err) {
+    back(fd, { err: `Couldn't save: ${(err as Error).message}. Has the growth migration been run?` });
+  }
+  const live = await goLive(store, created, { force: true });
+  back(fd, { ok: `${product.name} given to ${owner.name}, live until ${live?.ends_at?.slice(0, 10)}.` });
+}
+
+// ---------- Owner portal links ----------
+
+export async function resetPortalLink(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const store = getStore();
+  const owner = await store.getOwner(str(fd, "id"));
+  if (!owner) back(fd, { err: "Owner not found." });
+  try {
+    await store.updateOwner(owner.id, { portal_token: newPortalToken() });
+  } catch (err) {
+    back(fd, { err: `Couldn't save: ${(err as Error).message}. Has the growth migration been run?` });
+  }
+  back(fd, { ok: `New portal link for ${owner.name}. Any old link stops working.` });
+}
+
+// ---------- Delivery quotes and instant payouts ----------
+
+export async function setDeliveryQuote(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const reference = str(fd, "reference");
+  const cost = parseNairaToKobo(str(fd, "haulage"));
+  if (cost === null) back(fd, { err: "Enter what the haulage costs us, in naira." });
+  let b;
+  try {
+    b = await quoteDelivery(getStore(), reference, cost);
+  } catch (err) {
+    back(fd, { err: `Couldn't save: ${(err as Error).message}. Has the growth migration been run?` });
+  }
+  if (!b) back(fd, { err: "Delivery can only be quoted before the renter pays." });
+  back(fd, { ok: `${reference}: delivery ${formatNaira(b.delivery_kobo ?? 0)} added. Renter now owes ${formatNaira(b.total_due_kobo)}.` });
+}
+
+/** Pays an owner who opted into instant payout while the machine is still on hire, keeping a small fee. */
+export async function releaseInstantPayout(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const store = getStore();
+  const reference = str(fd, "reference");
+  const manualRef = str(fd, "manualRef");
+  const booking = await store.getBookingByReference(reference);
+  if (!booking) back(fd, { err: `Booking ${reference} not found.` });
+  if (booking.status !== "on_hire") back(fd, { err: "Instant payouts are for machines on hire." });
+  if (booking.payout_reference) back(fd, { err: "This owner has already been paid." });
+  const listing = await store.getListing(booking.listing_id);
+  const owner = listing?.owner_id ? await store.getOwner(listing.owner_id) : null;
+  if (!owner?.instant_payout) back(fd, { err: "This owner hasn't opted into instant payout." });
+  const fee = instantPayoutFee(booking.owner_payout_kobo);
+  const net = booking.owner_payout_kobo - fee;
+  const done = (payoutRef: string) =>
+    store
+      .updateBooking(reference, { payout_reference: payoutRef, payout_at: new Date().toISOString(), payout_fee_kobo: fee })
+      .then(() => back(fd, { ok: `Paid ${owner.name} ${formatNaira(net)} early for ${reference} (fee ${formatNaira(fee)}).` }));
+  if (manualRef) return done(`manual:${manualRef}`);
+  if (!paystackConfigured() || !owner.paystack_recipient_code) back(fd, { err: "Pay by hand and enter the transfer reference, or add the owner's bank account." });
+  let result;
+  try {
+    result = await initiateTransfer(owner.paystack_recipient_code, net, `payout-${reference.toLowerCase()}`, `PrimeMach instant payout ${reference}`);
+  } catch (err) {
+    back(fd, { err: (err as Error).message });
+  }
+  if (result.status === "otp") back(fd, { err: "Paystack wants an OTP for transfers. Turn it off in Paystack settings, or pay by hand." });
+  return done(result.reference);
+}
+
+// ---------- Financing leads ----------
+
+export async function updateFinanceLead(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const status = str(fd, "status") as FinanceLeadStatus;
+  if (!["new", "contacted", "referred", "won", "lost"].includes(status)) back(fd, { err: "Unknown status." });
+  const feeRaw = str(fd, "fee");
+  const fee = feeRaw ? parseNairaToKobo(feeRaw) : null;
+  if (feeRaw && fee === null) back(fd, { err: "Enter the referral fee in naira." });
+  const lead = await getStore().updateFinanceLead(str(fd, "id"), {
+    status,
+    partner: str(fd, "partner") || null,
+    referral_fee_kobo: fee,
+    note: str(fd, "note") || null,
+  });
+  if (!lead) back(fd, { err: "Lead not found." });
+  back(fd, { ok: `Saved ${lead.name}.` });
 }

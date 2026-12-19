@@ -48,6 +48,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/equipment" className="opacity-70 transition hover:opacity-100">
                 Browse
               </Link>
+              <Link href="/featured" className="opacity-70 transition hover:opacity-100 max-sm:hidden">
+                Featured
+              </Link>
               <Link href="/list" className="opacity-70 transition hover:opacity-100">
                 List equipment
               </Link>
@@ -76,6 +79,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <a href={`${WEBSITE_URL}/#how`} className="hover:text-foreground">How it works</a>
               <a href={`${WEBSITE_URL}/#owners`} className="hover:text-foreground">For owners</a>
               <a href={`${WEBSITE_URL}/#faq`} className="hover:text-foreground">FAQ</a>
+              <Link href="/grow" className="hover:text-foreground">Owner plans</Link>
+              <Link href="/finance" className="hover:text-foreground">Financing</Link>
               <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground">{SUPPORT_EMAIL}</a>
             </nav>
           </div>
