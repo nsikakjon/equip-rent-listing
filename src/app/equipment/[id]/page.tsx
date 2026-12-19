@@ -35,7 +35,7 @@ export default async function ListingPage({ params }: PageProps<"/equipment/[id]
       <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
         <div>
           <EquipmentTile listing={listing} categoryName={category?.name ?? ""} large />
-          <h1 className="mt-6 text-3xl font-bold uppercase md:text-4xl">{listing.title}</h1>
+          <h1 className="mt-6 text-2xl md:text-3xl">{listing.title}</h1>
           <p className="mt-1 text-muted">{listing.area}, Lagos</p>
           <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
             {listing.is_own_inventory ? <Badge>PrimeMach stock</Badge> : owner?.verified && <Badge>Verified owner</Badge>}

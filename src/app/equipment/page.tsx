@@ -52,7 +52,7 @@ export default async function Browse({ searchParams }: PageProps<"/equipment">) 
         </nav>
       </aside>
       <section>
-        <h1 className="mb-1 text-3xl font-bold uppercase md:text-4xl">{heading}</h1>
+        <h1 className="mb-2 text-2xl md:text-3xl">{heading}</h1>
         <p className="mb-6 text-sm text-muted">
           {listings.length} listing{listings.length === 1 ? "" : "s"}
           {filter.area ? ` in ${filter.area}` : " across Lagos"}

@@ -36,7 +36,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
       )}
 
       <p className="text-sm text-muted">Booking</p>
-      <h1 className="font-mono text-3xl font-bold tracking-tight">{booking.reference}</h1>
+      <h1 className="text-2xl md:text-3xl">{booking.reference}</h1>
       <p className="mt-2 inline-block rounded-full bg-brand px-3 py-1 text-sm font-semibold text-brand-ink">{STATUS_LABEL[booking.status]}</p>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">

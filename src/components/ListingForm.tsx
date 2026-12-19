@@ -11,7 +11,7 @@ export function ListingForm({ categories }: { categories: Category[] }) {
   if (state.ok) {
     return (
       <div className="glass-light rounded-3xl p-8 text-center">
-        <div className="hazard mx-auto mb-4 h-2 w-14 rounded-full" />
+        <div className="mx-auto mb-4 h-1 w-14 rounded-full bg-brand" />
         <p className="text-lg font-semibold">Listing received</p>
         <p className="mt-2 text-muted">{state.message}</p>
       </div>

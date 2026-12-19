@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
-import { Geist_Mono } from "next/font/google";
+import { Krona_One, Share_Tech } from "next/font/google";
 import localFont from "next/font/local";
 import Link from "next/link";
 import "./globals.css";
 
-// Polarix (CC BY-SA 3.0, Alex Richards): regular for body text, Polarix X for bold headings.
-const polarix = localFont({
-  variable: "--font-polarix",
-  src: [
-    { path: "./fonts/polarix-regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/polarix-x.woff2", weight: "700", style: "normal" },
-  ],
-});
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Same type as primemach.ng: Krona One headlines, Share Tech body text,
+// and Polarix X (CC BY-SA 3.0, Alex Richards) only for the PRIMEMACH wordmark.
+const krona = Krona_One({ variable: "--font-krona", weight: "400", subsets: ["latin"] });
+const shareTech = Share_Tech({ variable: "--font-share-tech", weight: "400", subsets: ["latin"] });
+const polarixX = localFont({ variable: "--font-polarix-x", src: "./fonts/polarix-x.woff2" });
 
 export const metadata: Metadata = {
   title: "PrimeMach Equipments: construction equipment hire in Lagos",
@@ -35,7 +31,7 @@ function Logo() {
     <a href={WEBSITE_URL} className="flex shrink-0 items-center gap-2.5" aria-label="PrimeMach home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo-mark.png" alt="" width={32} height={32} className="rounded-lg" />
-      <span className="text-base font-bold tracking-[0.08em] max-sm:hidden">PRIMEMACH</span>
+      <span className="wordmark text-[1.05rem] max-sm:hidden">PRIMEMACH</span>
     </a>
   );
 }
@@ -43,52 +39,55 @@ function Logo() {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const wa = whatsappLink();
   return (
-    <html lang="en" className={`${polarix.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${krona.variable} ${shareTech.variable} ${polarixX.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <header className="fixed inset-x-0 top-3 z-50 px-4">
-          <nav className="glass mx-auto flex max-w-6xl items-center gap-4 rounded-full bg-brand-ink/85 py-2 pl-3 pr-5 text-background sm:pl-4 sm:pr-2">
+          <nav className="glass mx-auto flex max-w-6xl items-center gap-4 rounded-full bg-brand-ink/75 py-2 pl-4 pr-5 text-background sm:pr-2">
             <Logo />
-            <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-5">
-              <Link href="/equipment" className="opacity-80 transition hover:opacity-100">
+            <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-[0.95rem] sm:gap-7">
+              <Link href="/equipment" className="opacity-70 transition hover:opacity-100">
                 Browse
               </Link>
-              <Link href="/list" className="opacity-80 transition hover:opacity-100">
+              <Link href="/list" className="opacity-70 transition hover:opacity-100">
                 List equipment
               </Link>
               {wa ? (
-                <a href={wa} className="btn hidden sm:inline-flex" target="_blank" rel="noreferrer">
+                <a href={wa} className="btn hidden px-5 py-2.5 sm:inline-flex" target="_blank" rel="noreferrer">
                   Book on WhatsApp
                 </a>
               ) : (
-                <Link href="/equipment" className="btn hidden sm:inline-flex">
+                <Link href="/equipment" className="btn hidden px-5 py-2.5 sm:inline-flex">
                   Book now
                 </Link>
               )}
             </div>
           </nav>
         </header>
-        <main className="flex-1 pt-20">{children}</main>
-        <footer className="ambient bg-brand-ink text-background">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pt-12 text-sm">
-            <Logo />
-            <span className="text-background/60">Payments held until your equipment is returned and inspected.</span>
+        <main className="flex-1 pt-24">{children}</main>
+        {/* Footer: light and quiet, same as primemach.ng */}
+        <footer className="border-t border-line">
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-8 px-5 pb-7 pt-14">
+            <div>
+              <Logo />
+              <p className="mt-3 text-sm text-muted">PrimeMach Equipments · Lagos, Nigeria</p>
+            </div>
+            <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-2 text-muted">
+              <a href={WEBSITE_URL} className="hover:text-foreground">Home</a>
+              <a href={`${WEBSITE_URL}/#how`} className="hover:text-foreground">How it works</a>
+              <a href={`${WEBSITE_URL}/#owners`} className="hover:text-foreground">For owners</a>
+              <a href={`${WEBSITE_URL}/#faq`} className="hover:text-foreground">FAQ</a>
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground">{SUPPORT_EMAIL}</a>
+            </nav>
           </div>
-          <nav aria-label="Footer" className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 pt-6 text-sm text-background/70">
-            <a href={WEBSITE_URL} className="hover:text-background">Home</a>
-            <a href={`${WEBSITE_URL}/#how`} className="hover:text-background">How it works</a>
-            <a href={`${WEBSITE_URL}/#owners`} className="hover:text-background">For owners</a>
-            <a href={`${WEBSITE_URL}/#faq`} className="hover:text-background">FAQ</a>
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-background">{SUPPORT_EMAIL}</a>
-          </nav>
-          <p
-            aria-hidden="true"
-            className="select-none overflow-hidden whitespace-nowrap px-2 pt-8 text-center text-[13vw] font-bold leading-[0.85] text-transparent [-webkit-text-stroke:1px_rgb(242_183_5/0.35)] lg:text-[11rem]"
-          >
-            PRIMEMACH
-          </p>
-          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-6 text-xs text-background/50">
-            <span>© {new Date().getFullYear()} PrimeMach Equipments · Lagos, Nigeria</span>
-            <span>Typeface: Polarix by Alex Richards, CC BY-SA 3.0</span>
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-5 pb-7 pt-5 text-sm text-muted">
+            <span>© {new Date().getFullYear()} PrimeMach Equipments</span>
+            <span>
+              Wordmark set in{" "}
+              <a href="https://fontstruct.com/fontstructions/show/2075715" className="underline" rel="noopener">
+                Polarix X
+              </a>{" "}
+              by Alex Richards, CC BY-SA 3.0
+            </span>
           </div>
         </footer>
       </body>
