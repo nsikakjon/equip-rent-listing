@@ -47,12 +47,19 @@ webhook payload to `/api/whatsapp/webhook` (see `src/lib/whatsapp/bot.test.ts` f
 
 1. **Supabase:** (already applied to the existing `whatsapp-platform` project on 2026-11-18; tables are prefixed `equip_`.) For a fresh project, run `supabase/migrations/20261118120000_init.sql`, then `supabase/seed.sql` (SQL editor, or
    `supabase db push`). Copy the project URL and **service role** key.
-2. **Railway:** create a service from this repo. `railway.json` sets the build and start commands. Add the
-   variables from `.env.example`.
-3. **WhatsApp (Meta app):** set the webhook callback to `https://<your-domain>/api/whatsapp/webhook`, with the
+2. **Hosting at app.primemach.ng (Hostinger Node.js web app):** in hPanel, add a Node.js web app on the
+   subdomain `app.primemach.ng`, connected to this GitHub repo, branch `main`. Settings: root directory `/`
+   (the repo root, not `website`), framework Next.js, Node 22, build `npm run build`, start `npm start`.
+   Add the variables from `.env.example` in its environment settings (never in code). Hostinger adds the
+   DNS record and SSL for the subdomain. Check `https://app.primemach.ng/api/health` afterwards.
+   (Railway also works: `railway.json` sets the build and start commands.)
+3. **Website link-up:** the website (`website/config.js` → `appUrl`) sends every Book / List button to
+   `https://app.primemach.ng`. The app sends its logo, footer and front page back to
+   `NEXT_PUBLIC_WEBSITE_URL` (default `https://primemach.ng`).
+4. **WhatsApp (Meta app):** set the webhook callback to `https://<your-domain>/api/whatsapp/webhook`, with the
    same verify token as `WHATSAPP_VERIFY_TOKEN`, and subscribe to `messages`. Use a permanent system-user
    token for `WHATSAPP_ACCESS_TOKEN`.
-4. **Paystack:** set the webhook URL to `https://<your-domain>/api/paystack/webhook` and add
+5. **Paystack:** set the webhook URL to `https://<your-domain>/api/paystack/webhook` and add
    `PAYSTACK_SECRET_KEY`.
 
 Note: free-form WhatsApp messages only deliver inside the 24-hour window after the person last messaged us.
