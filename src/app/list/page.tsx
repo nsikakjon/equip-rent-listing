@@ -11,7 +11,7 @@ export default async function ListPage() {
     <div className="relative mx-auto grid max-w-5xl gap-10 px-4 py-10 lg:grid-cols-[1fr_1.4fr]">
       <div className="pointer-events-none absolute right-0 top-20 -z-10 h-96 w-96 rounded-full bg-brand opacity-25 blur-[120px]" />
       <div>
-        <h1 className="text-4xl font-bold uppercase leading-none">Earn from <span className="bg-[linear-gradient(transparent_58%,var(--brand)_58%_92%,transparent_92%)]">idle equipment</span></h1>
+        <h1 className="text-3xl md:text-4xl">Earn from idle equipment</h1>
         <p className="mt-3 text-muted">Listing is free. We only earn when your equipment is rented.</p>
         <ul className="mt-6 space-y-4 text-sm">
           <Point title="Renters pay up front">Every booking is paid through Paystack before your equipment leaves the yard.</Point>

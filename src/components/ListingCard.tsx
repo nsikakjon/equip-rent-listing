@@ -7,14 +7,14 @@ export function ListingCard({ listing, categoryName }: { listing: Listing; categ
   return (
     <Link
       href={`/equipment/${listing.id}`}
-      className="group glass-light overflow-hidden rounded-2xl transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-30px_rgb(28_27_24/0.5)]"
+      className="group overflow-hidden rounded-2xl border border-line bg-surface transition duration-300 hover:border-foreground/40"
     >
       <EquipmentTile listing={listing} categoryName={categoryName} />
       <div className="space-y-1 p-4">
-        <h3 className="font-semibold leading-snug">{listing.title}</h3>
+        <h3>{listing.title}</h3>
         <p className="text-sm text-muted">{listing.area}</p>
         <p className="pt-1">
-          <span className="text-lg font-bold">{formatNaira(listing.daily_rate_kobo)}</span>
+          <span className="text-lg">{formatNaira(listing.daily_rate_kobo)}</span>
           <span className="text-sm text-muted"> / day</span>
         </p>
         <div className="flex flex-wrap gap-1.5 pt-1 text-xs">
