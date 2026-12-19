@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Booking, Category, Listing, Owner } from "../types";
+import type { Booking, Category, Listing, Marketer, Owner } from "../types";
 import type { Store } from "./types";
 
 // Postgres bigint comes back as number for values below 2^53, which covers any naira amount.
@@ -61,13 +61,22 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Store 
       return must(
         await db
           .from("equip_listings")
-          .insert({ ...fields, owner_id: owner.id, is_own_inventory: false, status: "pending" })
+          .insert({
+            ...fields,
+            // Only send the new columns when set, so inserts work before the Dec 2026 migration runs.
+            marketer_code: fields.marketer_code || undefined,
+            source: fields.source && fields.source !== "web" ? fields.source : undefined,
+            owner_id: owner.id,
+            is_own_inventory: false,
+            status: "pending",
+          })
           .select()
           .single(),
       ) as Listing;
     },
     async createBooking(input) {
-      return must(await db.from("equip_bookings").insert(input).select().single()) as Booking;
+      const row = { ...input, marketer_code: input.marketer_code || undefined };
+      return must(await db.from("equip_bookings").insert(row).select().single()) as Booking;
     },
     async getBookingByReference(reference) {
       return must(
@@ -103,6 +112,34 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Store 
           .upsert({ phone, state, updated_at: new Date().toISOString() })
           .select(),
       );
+    },
+    async listAllListings(limit = 1000) {
+      return must(
+        await db.from("equip_listings").select("*").order("created_at", { ascending: false }).limit(limit),
+      ) as Listing[];
+    },
+    async updateListing(id, patch) {
+      return must(await db.from("equip_listings").update(patch).eq("id", id).select().maybeSingle()) as Listing | null;
+    },
+    async listOwners() {
+      return must(await db.from("equip_owners").select("*").order("created_at", { ascending: false })) as Owner[];
+    },
+    async updateOwner(id, patch) {
+      return must(await db.from("equip_owners").update(patch).eq("id", id).select().maybeSingle()) as Owner | null;
+    },
+    async listBookings(limit = 2000) {
+      return must(
+        await db.from("equip_bookings").select("*").order("created_at", { ascending: false }).limit(limit),
+      ) as Booking[];
+    },
+    async listMarketers() {
+      return must(await db.from("equip_marketers").select("*").order("name")) as Marketer[];
+    },
+    async getMarketer(code) {
+      return must(await db.from("equip_marketers").select("*").eq("code", code).maybeSingle()) as Marketer | null;
+    },
+    async upsertMarketer(m) {
+      return must(await db.from("equip_marketers").upsert(m).select().single()) as Marketer;
     },
   };
 }

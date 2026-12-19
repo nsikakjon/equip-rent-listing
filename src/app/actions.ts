@@ -1,9 +1,11 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createBookingForListing, lagosTodayIso, normalizePhone, updateBookingOptions } from "@/lib/bookings";
 import { notifyNewBooking, notifyNewListing } from "@/lib/notify";
 import { parseNairaToKobo } from "@/lib/pricing";
+import { normalizeMarketerCode, REF_COOKIE } from "@/lib/referral";
 import { getStore } from "@/lib/store";
 
 export type FormState = { error?: string; ok?: boolean; message?: string };
@@ -39,6 +41,7 @@ export async function requestBooking(_prev: FormState, fd: FormData): Promise<Fo
     wantsDelivery: bool(fd, "wantsDelivery"),
     damageWaiver: bool(fd, "damageWaiver"),
     channel: "web",
+    marketerCode: normalizeMarketerCode((await cookies()).get(REF_COOKIE)?.value),
   });
   await notifyNewBooking(booking, listing);
   redirect(`/bookings/${booking.reference}`);
@@ -77,6 +80,9 @@ export async function submitListing(_prev: FormState, fd: FormData): Promise<For
   if (!daily) return { error: "Enter a daily rate in naira, e.g. 290,000." };
   if (value === null) return { error: "Enter the approximate equipment value in naira, or leave it blank." };
   if (operatorDaily === null) return { error: "Enter the operator's daily rate in naira." };
+  const typedCode = str(fd, "marketerCode");
+  const marketerCode = normalizeMarketerCode(typedCode || (await cookies()).get(REF_COOKIE)?.value);
+  if (typedCode && !marketerCode) return { error: "The marketer code should be letters and numbers only, e.g. LEKKI1." };
 
   const listing = await store.createListing({
     owner: { name, business_name: str(fd, "business") || undefined, phone, email: str(fd, "email") || undefined },
@@ -89,6 +95,8 @@ export async function submitListing(_prev: FormState, fd: FormData): Promise<For
     operator_available: operator,
     operator_daily_kobo: operatorDaily,
     delivery_available: bool(fd, "deliveryAvailable"),
+    marketer_code: marketerCode,
+    source: "web",
   });
   await notifyNewListing(listing, phone);
   return {

@@ -32,6 +32,34 @@ Both use the brand palette (ink `#1c1b18`, paper `#f7f6f2`, yellow `#f2b705`) an
 Owner phone numbers are never shown to renters, to reduce off-platform deals. New owner listings go in as
 `pending` until someone verifies them and sets `status = 'active'` in Supabase.
 
+## Admin dashboard (`/admin`)
+
+Sign in with `ADMIN_PASSWORD`. Tabs:
+
+| Tab | What it shows |
+| --- | --- |
+| Overview | Money collected, PrimeMach revenue (commission + service fee + waivers), owner payouts due, deposits held, listing and booking counts, a per-marketer table and the latest activity |
+| Listings | Every listing with owner contact, marketer and status. **Make live** / **Pause**, edit the marketer code, add an internal note. Filter by status, marketer or search |
+| Bookings | Every booking from web and WhatsApp with the next step: confirm, mark paid (bank transfer), on hire, returned, then **pay the owner** |
+| Marketers | Add marketers with a code and commission rate (default 3% of rental). Shows their links, listings, paid bookings and commission earned |
+| Owners | Owner profiles, what they've earned and are owed, and their payout bank account |
+| Renters | One profile per phone number across web and WhatsApp: bookings, spend, how they came in |
+
+WhatsApp conversations are handled in the yarnoga back office; the admin links to it (`WHATSAPP_INBOX_URL`).
+
+**Marketer attribution.** A marketer shares `app.primemach.ng/r/CODE` with owners (opens the listing form with
+their code filled in) or `app.primemach.ng/r/CODE?to=equipment` with renters. The code is remembered for 30 days.
+Owners can also type the code on the listing form. A booking is credited to the renter's marketer, otherwise to
+the marketer who brought in the listing.
+
+**Payouts.** Renters pay PrimeMach up front through Paystack. After the equipment is returned and inspected,
+**Pay owner** sends the owner's share by Paystack Transfer to the bank account saved on the Owners tab (saving
+checks the account name with Paystack). Transfers must be enabled on the Paystack account, and transfer OTP
+turned off for one-click payouts. Without Paystack, pay by hand and record the transfer reference.
+
+The admin needs the `20261219120000_admin_marketers_payouts.sql` migration (additive: a marketers table and new
+columns on listings, owners and bookings).
+
 ## Run locally
 
 ```bash
@@ -68,8 +96,8 @@ until we switch them to approved templates.
 
 ## Not built yet
 
-- Admin screen for approving listings, confirming bookings, quoting delivery and releasing payouts
-  (do these in the Supabase table editor for now)
-- Owner and renter accounts (Supabase Auth), photo uploads
+- Quoting delivery and refunding deposits from the admin
+- Marketer self-service page and automatic marketer payouts (commission is shown; pay it by hand)
+- Owner and renter logins (WhatsApp one-time code), photo uploads
 - Flutterwave as a second payment option
 - Operator booking fee, verification badges, featured listings, corporate credit accounts

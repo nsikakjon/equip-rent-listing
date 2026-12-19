@@ -91,3 +91,66 @@ export function isValidPaystackSignature(rawBody: string, signature: string | nu
   const b = Buffer.from(signature);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+// ---------- Payouts (Paystack Transfers) ----------
+// Transfers come out of the Paystack balance. They must be enabled on the account
+// (Settings → Preferences), and OTP for transfers turned off for one-click payouts from the admin.
+
+async function paystackCall<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API}${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${secretKey().trim()}`, "Content-Type": "application/json" },
+    cache: "no-store",
+  });
+  const body = (await res.json().catch(() => ({}))) as { status?: boolean; message?: string; data?: T };
+  if (!res.ok || !body.status || body.data === undefined) throw new Error(`Paystack: ${body.message ?? res.statusText}`);
+  return body.data;
+}
+
+export interface Bank {
+  name: string;
+  code: string;
+}
+
+/** Nigerian banks that accept NUBAN transfers, for the payout details form. */
+export async function listBanks(): Promise<Bank[]> {
+  const banks = await paystackCall<{ name: string; code: string; active: boolean }[]>(
+    "/bank?country=nigeria&currency=NGN&perPage=200",
+  );
+  return banks.filter((b) => b.active).map(({ name, code }) => ({ name, code }));
+}
+
+/** Looks up the account holder's name, so we never pay a mistyped account. */
+export async function resolveAccount(accountNumber: string, bankCode: string): Promise<string> {
+  const d = await paystackCall<{ account_name: string }>(
+    `/bank/resolve?account_number=${encodeURIComponent(accountNumber)}&bank_code=${encodeURIComponent(bankCode)}`,
+  );
+  return d.account_name;
+}
+
+export async function createTransferRecipient(name: string, accountNumber: string, bankCode: string): Promise<string> {
+  const d = await paystackCall<{ recipient_code: string }>("/transferrecipient", {
+    method: "POST",
+    body: JSON.stringify({ type: "nuban", name, account_number: accountNumber, bank_code: bankCode, currency: "NGN" }),
+  });
+  return d.recipient_code;
+}
+
+export interface TransferResult {
+  reference: string;
+  status: string; // "success", "pending" or "otp"
+}
+
+/** Sends money from the Paystack balance. The reference makes retries safe: Paystack rejects a reused one. */
+export async function initiateTransfer(
+  recipientCode: string,
+  amountKobo: number,
+  reference: string,
+  reason: string,
+): Promise<TransferResult> {
+  const d = await paystackCall<{ reference: string; status: string }>("/transfer", {
+    method: "POST",
+    body: JSON.stringify({ source: "balance", amount: amountKobo, recipient: recipientCode, reference, reason, currency: "NGN" }),
+  });
+  return { reference: d.reference, status: d.status };
+}

@@ -25,16 +25,43 @@ export interface Listing {
   delivery_available: boolean;
   image_url: string | null;
   status: ListingStatus;
+  /** Code of the field marketer who brought this listing in, if any. */
+  marketer_code?: string | null;
+  source?: ListingSource;
+  admin_note?: string | null;
   created_at: string;
 }
 
-export interface Owner {
+export type ListingSource = "web" | "whatsapp" | "admin";
+
+/** Bank details used to pay owners and marketers through Paystack Transfers. */
+export interface PayoutDetails {
+  bank_name?: string | null;
+  bank_code?: string | null;
+  account_number?: string | null;
+  account_name?: string | null;
+  paystack_recipient_code?: string | null;
+}
+
+export interface Marketer extends PayoutDetails {
+  code: string;
+  name: string;
+  phone: string | null;
+  area: string | null;
+  /** Share of the rental value earned on each paid booking they're credited with. */
+  commission_rate: number;
+  active: boolean;
+  created_at: string;
+}
+
+export interface Owner extends PayoutDetails {
   id: string;
   name: string;
   business_name: string | null;
   phone: string;
   email: string | null;
   verified: boolean;
+  created_at?: string;
 }
 
 export type BookingStatus =
@@ -73,6 +100,10 @@ export interface Booking {
   payment_provider: "paystack" | "flutterwave" | null;
   payment_reference: string | null;
   paid_at: string | null;
+  /** Marketer credited: the renter's referral link, else the listing's marketer. */
+  marketer_code?: string | null;
+  payout_reference?: string | null;
+  payout_at?: string | null;
   created_at: string;
 }
 
@@ -93,9 +124,19 @@ export interface NewListingInput {
   operator_available: boolean;
   operator_daily_kobo: number;
   delivery_available: boolean;
+  marketer_code?: string | null;
+  source?: ListingSource;
 }
 
 export type NewBookingInput = Omit<
   Booking,
-  "id" | "status" | "payment_provider" | "payment_reference" | "paid_at" | "created_at" | "delivery_kobo"
+    | "id"
+  | "status"
+  | "payment_provider"
+  | "payment_reference"
+  | "paid_at"
+  | "created_at"
+  | "delivery_kobo"
+  | "payout_reference"
+  | "payout_at"
 >;

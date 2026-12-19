@@ -21,7 +21,7 @@ async function toOps(body: string) {
 export async function notifyNewBooking(b: Booking, l: Listing) {
   await toOps(
     `New booking ${b.reference} (${b.channel})\n${l.title} · #${l.id}${l.is_own_inventory ? " · own stock" : ""}\n` +
-      `${b.renter_name} ${b.renter_phone}\nStart ${b.start_date} · ${b.days} days\nDue now ${formatNaira(b.total_due_kobo)}` +
+      `${b.renter_name} ${b.renter_phone}${b.marketer_code ? ` · marketer ${b.marketer_code}` : ""}\nStart ${b.start_date} · ${b.days} days\nDue now ${formatNaira(b.total_due_kobo)}` +
       `${b.with_operator ? "\nOperator requested" : ""}${b.wants_delivery ? `\nDelivery to: ${b.site_address || "ask renter"}` : ""}`,
   );
 }
@@ -35,5 +35,5 @@ export async function notifyPaid(b: Booking, l: Listing | null) {
 }
 
 export async function notifyNewListing(l: Listing, ownerPhone: string) {
-  await toOps(`New listing to review: #${l.id} ${l.title} (${l.area}) at ${formatNaira(l.daily_rate_kobo)}/day. Owner ${ownerPhone}`);
+  await toOps(`New listing to review: #${l.id} ${l.title} (${l.area}) at ${formatNaira(l.daily_rate_kobo)}/day. Owner ${ownerPhone}${l.marketer_code ? ` · via marketer ${l.marketer_code}` : ""}`);
 }

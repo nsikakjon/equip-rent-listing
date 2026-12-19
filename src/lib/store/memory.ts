@@ -1,6 +1,6 @@
-import type { Booking, Category, Listing, ListingFilter, Owner } from "../types";
+import type { Booking, Category, Listing, ListingFilter, Marketer, Owner } from "../types";
 import type { Store } from "./types";
-import { DEMO_CATEGORIES, DEMO_LISTINGS, DEMO_OWNERS } from "./demo-data";
+import { DEMO_CATEGORIES, DEMO_LISTINGS, DEMO_MARKETERS, DEMO_OWNERS } from "./demo-data";
 
 /**
  * In-process store seeded with demo data. Used when Supabase is not configured,
@@ -10,6 +10,7 @@ export function createMemoryStore(): Store {
   const categories: Category[] = structuredClone(DEMO_CATEGORIES);
   const owners: Owner[] = structuredClone(DEMO_OWNERS);
   const listings: Listing[] = structuredClone(DEMO_LISTINGS);
+  const marketers: Marketer[] = structuredClone(DEMO_MARKETERS);
   const bookings: Booking[] = [];
   const sessions = new Map<string, Record<string, unknown>>();
   let nextListingId = Math.max(0, ...listings.map((l) => l.id)) + 1;
@@ -55,6 +56,7 @@ export function createMemoryStore(): Store {
           phone: input.owner.phone,
           email: input.owner.email ?? null,
           verified: false,
+          created_at: new Date().toISOString(),
         };
         owners.push(owner);
       }
@@ -73,6 +75,9 @@ export function createMemoryStore(): Store {
         delivery_available: input.delivery_available,
         image_url: null,
         status: "pending",
+        marketer_code: input.marketer_code ?? null,
+        source: input.source ?? "web",
+        admin_note: null,
         created_at: new Date().toISOString(),
       };
       listings.push(listing);
@@ -87,6 +92,9 @@ export function createMemoryStore(): Store {
         payment_provider: null,
         payment_reference: null,
         paid_at: null,
+        marketer_code: input.marketer_code ?? null,
+        payout_reference: null,
+        payout_at: null,
         created_at: new Date().toISOString(),
       };
       bookings.push(booking);
@@ -109,6 +117,43 @@ export function createMemoryStore(): Store {
     },
     async setSession(phone, state) {
       sessions.set(phone, state);
+    },
+    async listAllListings(limit = 1000) {
+      return [...listings].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, limit);
+    },
+    async updateListing(id, patch) {
+      const l = listings.find((x) => x.id === id);
+      if (!l) return null;
+      Object.assign(l, patch);
+      return l;
+    },
+    async listOwners() {
+      return [...owners];
+    },
+    async updateOwner(id, patch) {
+      const o = owners.find((x) => x.id === id);
+      if (!o) return null;
+      Object.assign(o, patch);
+      return o;
+    },
+    async listBookings(limit = 2000) {
+      return [...bookings].reverse().slice(0, limit);
+    },
+    async listMarketers() {
+      return [...marketers].sort((a, b) => a.name.localeCompare(b.name));
+    },
+    async getMarketer(code) {
+      return marketers.find((m) => m.code === code) ?? null;
+    },
+    async upsertMarketer(m) {
+      const existing = marketers.find((x) => x.code === m.code);
+      if (existing) {
+        Object.assign(existing, m);
+        return existing;
+      }
+      const created: Marketer = { ...m, created_at: m.created_at ?? new Date().toISOString() };
+      marketers.push(created);
+      return created;
     },
   };
 }

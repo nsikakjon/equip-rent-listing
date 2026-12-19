@@ -1,4 +1,6 @@
 import { ListingForm } from "@/components/ListingForm";
+import { cookies } from "next/headers";
+import { normalizeMarketerCode, REF_COOKIE } from "@/lib/referral";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -7,6 +9,7 @@ export const metadata = { title: "List your equipment · PrimeMach" };
 
 export default async function ListPage() {
   const categories = await getStore().listCategories();
+  const marketerCode = normalizeMarketerCode((await cookies()).get(REF_COOKIE)?.value);
   return (
     <div className="relative mx-auto grid max-w-5xl gap-10 px-4 py-10 lg:grid-cols-[1fr_1.4fr]">
       <div className="pointer-events-none absolute right-0 top-20 -z-10 h-96 w-96 rounded-full bg-brand opacity-25 blur-[120px]" />
@@ -20,7 +23,7 @@ export default async function ListPage() {
           <Point title="We find the work">Contractors find you on the web and on WhatsApp. We handle the calls, invoices and delivery.</Point>
         </ul>
       </div>
-      <ListingForm categories={categories} />
+      <ListingForm categories={categories} marketerCode={marketerCode} />
     </div>
   );
 }
