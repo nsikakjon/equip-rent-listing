@@ -25,13 +25,18 @@ function whatsappLink(): string | null {
   return n ? `https://wa.me/${n.replace(/\D/g, "")}?text=Hi` : null;
 }
 
+// The marketing website (primemach.ng). The logo and footer link back to it.
+const websiteEnv = process.env.NEXT_PUBLIC_WEBSITE_URL;
+const WEBSITE_URL = (websiteEnv && websiteEnv !== "off" ? websiteEnv : "https://primemach.ng").replace(/\/$/, "");
+const SUPPORT_EMAIL = "support@primemach.ng";
+
 function Logo() {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="PrimeMach home">
+    <a href={WEBSITE_URL} className="flex shrink-0 items-center gap-2.5" aria-label="PrimeMach home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo-mark.png" alt="" width={32} height={32} className="rounded-lg" />
       <span className="text-base font-bold tracking-[0.08em] max-sm:hidden">PRIMEMACH</span>
-    </Link>
+    </a>
   );
 }
 
@@ -68,6 +73,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Logo />
             <span className="text-background/60">Payments held until your equipment is returned and inspected.</span>
           </div>
+          <nav aria-label="Footer" className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 pt-6 text-sm text-background/70">
+            <a href={WEBSITE_URL} className="hover:text-background">Home</a>
+            <a href={`${WEBSITE_URL}/#how`} className="hover:text-background">How it works</a>
+            <a href={`${WEBSITE_URL}/#owners`} className="hover:text-background">For owners</a>
+            <a href={`${WEBSITE_URL}/#faq`} className="hover:text-background">FAQ</a>
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-background">{SUPPORT_EMAIL}</a>
+          </nav>
           <p
             aria-hidden="true"
             className="select-none overflow-hidden whitespace-nowrap px-2 pt-8 text-center text-[13vw] font-bold leading-[0.85] text-transparent [-webkit-text-stroke:1px_rgb(242_183_5/0.35)] lg:text-[11rem]"
