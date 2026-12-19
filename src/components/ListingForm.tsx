@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { submitListing, type FormState } from "@/app/actions";
 import type { Category } from "@/lib/types";
 
-export function ListingForm({ categories }: { categories: Category[] }) {
+export function ListingForm({ categories, marketerCode }: { categories: Category[]; marketerCode?: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitListing, {});
   const [operator, setOperator] = useState(false);
 
@@ -54,6 +54,17 @@ export function ListingForm({ categories }: { categories: Category[] }) {
           <input type="checkbox" name="operatorAvailable" checked={operator} onChange={(e) => setOperator(e.target.checked)} /> I can supply an operator
         </label>
         {operator && <Field id="operatorRate" label="Operator daily rate (₦)" placeholder="e.g. 12,000" />}
+      </fieldset>
+
+      <fieldset>
+        <Field
+          id="marketerCode"
+          label="Marketer code (if a PrimeMach agent helped you)"
+          placeholder="e.g. LEKKI1"
+          defaultValue={marketerCode ?? ""}
+          autoCapitalize="characters"
+          maxLength={16}
+        />
       </fieldset>
 
       {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}

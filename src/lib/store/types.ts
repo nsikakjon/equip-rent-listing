@@ -2,6 +2,7 @@ import type {
   Booking,
   Category,
   Listing,
+  Marketer,
   ListingFilter,
   NewBookingInput,
   NewListingInput,
@@ -24,4 +25,16 @@ export interface Store {
   updateBooking(reference: string, patch: Partial<Booking>): Promise<Booking | null>;
   getSession(phone: string): Promise<Record<string, unknown>>;
   setSession(phone: string, state: Record<string, unknown>): Promise<void>;
+
+  // ---- Admin (server-side only, behind the admin login) ----
+  /** Every listing whatever its status, newest first. */
+  listAllListings(limit?: number): Promise<Listing[]>;
+  updateListing(id: number, patch: Partial<Listing>): Promise<Listing | null>;
+  listOwners(): Promise<Owner[]>;
+  updateOwner(id: string, patch: Partial<Owner>): Promise<Owner | null>;
+  /** Bookings newest first. */
+  listBookings(limit?: number): Promise<Booking[]>;
+  listMarketers(): Promise<Marketer[]>;
+  getMarketer(code: string): Promise<Marketer | null>;
+  upsertMarketer(m: Omit<Marketer, "created_at"> & { created_at?: string }): Promise<Marketer>;
 }

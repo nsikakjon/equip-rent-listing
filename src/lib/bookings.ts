@@ -29,6 +29,8 @@ export interface BookingRequest {
   wantsDelivery: boolean;
   damageWaiver: boolean;
   channel: "web" | "whatsapp";
+  /** Marketer whose referral link the renter came through, if any. */
+  marketerCode?: string | null;
 }
 
 export async function createBookingForListing(
@@ -72,6 +74,7 @@ export async function createBookingForListing(
     commission_kobo: q.commissionKobo,
     owner_payout_kobo: q.ownerPayoutKobo,
     total_due_kobo: q.totalDueKobo,
+    marketer_code: req.marketerCode || listing.marketer_code || null,
   });
 }
 

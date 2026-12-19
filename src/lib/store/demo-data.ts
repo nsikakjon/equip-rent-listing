@@ -1,4 +1,4 @@
-import type { Category, Listing, Owner } from "../types";
+import type { Category, Listing, Marketer, Owner } from "../types";
 
 // Mirrors supabase/seed.sql, plus a few sample third-party listings for the demo.
 export const DEMO_CATEGORIES: Category[] = [
@@ -22,6 +22,20 @@ export const DEMO_OWNERS: Owner[] = [
     phone: "2348000000001",
     email: null,
     verified: true,
+    created_at: "2026-11-18T00:00:00.000Z",
+  },
+];
+
+// A sample field marketer so the admin dashboard has something to show in demo mode.
+export const DEMO_MARKETERS: Marketer[] = [
+  {
+    code: "LEKKI1",
+    name: "Demo Lekki marketer",
+    phone: "2348000000002",
+    area: "Lekki",
+    commission_rate: 0.03,
+    active: true,
+    created_at: "2026-12-01T00:00:00.000Z",
   },
 ];
 
