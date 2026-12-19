@@ -9,14 +9,6 @@ const nextConfig: NextConfig = {
     if (!websiteUrl || websiteUrl === "off") return [];
     return [{ source: "/", destination: websiteUrl, permanent: false }];
   },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;
