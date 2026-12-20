@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BannerPlaceholder, FeaturedPlaceholder } from "@/components/AdSlot";
 import { ListingCard } from "@/components/ListingCard";
 import { listingPerks, ownerPerks, rankListings, todaysBanner } from "@/lib/growth";
 import { loadPerks } from "@/lib/perks-server";
@@ -70,8 +71,9 @@ export default async function Home() {
         </div>
       </section>
 
-      {banner && (
-        <section className="mx-auto max-w-6xl px-4 pt-10">
+      <section className="mx-auto max-w-6xl px-4 pt-10">
+        {!banner && <BannerPlaceholder />}
+        {banner && (
           <Link
             href={bannerHref}
             className="glass-light flex flex-col items-start justify-between gap-3 rounded-3xl border-l-4 !border-l-brand p-6 transition hover:-translate-y-0.5 md:flex-row md:items-center"
@@ -82,31 +84,32 @@ export default async function Home() {
             </div>
             <span className="btn-ghost shrink-0 !py-2">See their machines →</span>
           </Link>
-        </section>
-      )}
+        )}
+      </section>
 
-      {featured.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-14">
-          <div className="mb-8 flex items-end justify-between gap-4">
-            <h2 className="text-3xl md:text-4xl">Featured</h2>
-            <Link href="/featured" className="text-sm font-medium hover:underline">
-              All featured →
-            </Link>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((l) => (
-              <ListingCard
-                key={l.id}
-                listing={l}
-                categoryName={catName.get(l.category_slug) ?? ""}
-                tag="Featured"
-                perks={listingPerks(perks, l.id)}
-                gold={ownerPerks(perks, l.owner_id).gold}
-              />
-            ))}
-          </div>
-        </section>
-      )}
+      <section className="mx-auto max-w-6xl px-4 pt-14">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <h2 className="text-3xl md:text-4xl">Featured</h2>
+          <Link href="/featured" className="text-sm font-medium hover:underline">
+            All featured →
+          </Link>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {featured.map((l) => (
+            <ListingCard
+              key={l.id}
+              listing={l}
+              categoryName={catName.get(l.category_slug) ?? ""}
+              tag="Featured"
+              perks={listingPerks(perks, l.id)}
+              gold={ownerPerks(perks, l.owner_id).gold}
+            />
+          ))}
+          {Array.from({ length: Math.max(0, 4 - featured.length) }, (_, i) => (
+            <FeaturedPlaceholder key={`slot${i}`} />
+          ))}
+        </div>
+      </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="mb-8 flex items-end justify-between gap-4">
