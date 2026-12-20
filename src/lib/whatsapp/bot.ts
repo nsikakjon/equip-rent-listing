@@ -1,3 +1,4 @@
+import { CODE_MINUTES, issueCode } from "../auth/otp";
 import { createBookingForListing, STATUS_LABEL } from "../bookings";
 import { formatNaira } from "../pricing";
 import type { Store } from "../store/types";
@@ -46,6 +47,16 @@ export async function handleMessage(msg: BotMessage, ctx: BotContext): Promise<s
   }
 
   if (lower === "status") return [await statusReply(store, msg.from)];
+
+  // Login by WhatsApp: the person just messaged us, so a plain reply always reaches them
+  // even when the login-code template isn't approved yet.
+  if (/^(login|log in|code|login code)$/.test(lower)) {
+    const issued = await issueCode(store, msg.from, ctx.now?.getTime());
+    if (!issued.ok) return [issued.error];
+    return [
+      `*${issued.code}* is your PrimeMach login code. It expires in ${CODE_MINUTES} minutes.\n\nEnter it at ${ctx.siteUrl}/login with this WhatsApp number. Never share it with anyone, including PrimeMach staff.`,
+    ];
+  }
 
   if (/^(list|owner|list my equipment)$/.test(lower)) {
     return [

@@ -129,7 +129,9 @@ export default async function AdminGuide() {
               <Row c={["Website", "primemach.ng", "Everyone", "The marketing site: what we do, featured machines, how it works, owner pitch, FAQ and a support chat. Every Book or List button goes to the app."]} />
               <Row c={["Booking app", "app.primemach.ng", "Renters, owners", "Browse and search equipment, see a live price, book and pay, list equipment, owner products, financing."]} />
               <Row c={["WhatsApp assistant", "Business WhatsApp number", "Renters, owners", "The same browse and book flow by chat, with a payment link at the end."]} />
-              <Row c={["Owner portal", "app.primemach.ng/owner/<secret>", "Each owner", "Their machines, bookings, earnings, calendar, settings, and where they buy paid products. No password: the link is the key."]} />
+              <Row c={["Log in", "app.primemach.ng/login", "Renters, owners", "One login for everyone: a 6-digit code sent to their WhatsApp, or Continue with Google. No passwords."]} />
+              <Row c={["Your account", "app.primemach.ng/account", "Renters, owners", "A renter's bookings (matched by their WhatsApp number or Google email), and a button into the owner portal for owners."]} />
+              <Row c={["Owner portal", "app.primemach.ng/owner", "Each owner", "Their machines, photos, bookings, earnings, calendar, settings, and where they buy paid products. Owners log in; the older secret link /owner/<secret> still works."]} />
               <Row c={["Storefronts", "app.primemach.ng/yards/<name>", "Renters", "A public page per owner with all their machines. Comes with Pro, Fleet or Verified Gold."]} />
               <Row c={["Admin", "app.primemach.ng/admin", "PrimeMach team", "Run the business: review listings, move bookings along, pay owners, track marketers, approve owner products."]} />
               <Row c={["WhatsApp inbox", "yarnoga back office", "PrimeMach team", "Where the team reads and answers WhatsApp chats. Linked from the admin menu."]} />
@@ -179,6 +181,7 @@ export default async function AdminGuide() {
               <Row c={["25/11 5 or tomorrow 3", "Creates the booking (with the damage waiver on) and sends the price breakdown and a payment link to the booking page."]} />
               <Row c={["status", "Their latest booking and where it is."]} />
               <Row c={["list", "The link to the owner listing form."]} />
+              <Row c={["login or code", "A 6-digit login code for the website. Works even before the WhatsApp login template is approved."]} />
               <Row c={["cancel or stop", "Clears the conversation."]} />
             </GuideTable>
             <p>
@@ -255,14 +258,20 @@ export default async function AdminGuide() {
           {/* 8 */}
           <Section id="portal" n={8} title="The owner portal">
             <p>
-              Each owner has a private page at <Code>/owner/&lt;secret&gt;</Code>. Create the link in Admin → Owners and send it with the
+              Owners log in at <Code>/owner</Code> with the WhatsApp number their machines are listed under: we send a 6-digit code to
+              that number. Owners who gave us an email can also use Continue with Google with that email. Someone who logs in with a number
+              that has no machines is told so and pointed to the listing form.
+            </p>
+            <p>
+              The older private link <Code>/owner/&lt;secret&gt;</Code> still works. Create it in Admin → Owners and send it with the
               &ldquo;Send on WhatsApp&rdquo; button. Anyone with the link can see the page, so if it leaks, click &ldquo;New portal link&rdquo;:
-              the old one stops working at once.
+              the old one stops working at once. Prefer telling owners to log in.
             </p>
             <GuideTable head={["Section", "What the owner sees or does"]}>
               <Row c={["Header", "Their plan (Free, Owner Pro or Fleet) and end date, Gold badge, link to their storefront."]} />
               <Row c={["Numbers", "Machines live, paid bookings, money paid to them and money held until return, and how booked their machines were in the last 30 days."]} />
               <Row c={["Your machines", `Each machine's status and boosts. On Fleet, also booked days, earnings, last hire and an idle alert after ${IDLE_DAYS} days without a hire.`]} />
+              <Row c={["Photos", "Up to 8 photos per machine, uploaded from their phone (shrunk before upload). The first is the cover renters see in search; they can change the cover or remove photos. Photos go live straight away, so check them when you review a listing."]} />
               <Row c={["Booking calendar", "Pro and Fleet: the next 4 weeks per machine, booked days in yellow. To block days, they tell us on WhatsApp."]} />
               <Row c={["Recent bookings", "Last 20 bookings with their payout and status. Renters show by first name only."]} />
               <Row c={["Grow your bookings", "Buy any paid product for a machine or the whole account, then pay with Paystack."]} />
@@ -430,6 +439,9 @@ export default async function AdminGuide() {
               <Row c={[<Code key="k">OPS_WHATSAPP_NUMBER</Code>, "Where ops alerts go."]} />
               <Row c={[<Code key="k">PAYSTACK_SECRET_KEY</Code>, "Turns on card payments and owner transfers. Transfers must be enabled on the Paystack account, with transfer OTP off for one-click payouts."]} />
               <Row c={[<Code key="k">ADMIN_PASSWORD</Code>, "The admin password, 8 characters or more. The admin is off until it is set."]} />
+              <Row c={[<Code key="k">WHATSAPP_OTP_TEMPLATE</Code>, "Name of the approved WhatsApp \"Authentication\" template (with a copy-code button) used to send login codes. Until it is set, codes go as plain messages, which only reach people who messaged us in the last 24 hours; anyone else can send \"login\" to our WhatsApp to get a code. WHATSAPP_OTP_TEMPLATE_LANG sets its language (default en)."]} />
+              <Row c={[<Code key="k">GOOGLE_CLIENT_ID</Code>, "With GOOGLE_CLIENT_SECRET, shows Continue with Google on the login page. The Google OAuth client needs the redirect address <PUBLIC_SITE_URL>/auth/google/callback."]} />
+              <Row c={[<Code key="k">AUTH_SECRET</Code>, "Optional, 16+ random characters. Signs login cookies; without it a key is derived from the Supabase service key. Changing it logs everyone out."]} />
               <Row c={[<Code key="k">WHATSAPP_INBOX_URL</Code>, "Where the WhatsApp inbox button goes (the yarnoga back office)."]} />
             </GuideTable>
             <p>

@@ -6,6 +6,7 @@ import type {
   NewPromotionInput,
   Promotion,
   Listing,
+  LoginCode,
   Marketer,
   ListingFilter,
   NewBookingInput,
@@ -54,4 +55,18 @@ export interface Store {
   createFinanceLead(input: NewFinanceLeadInput): Promise<FinanceLead>;
   listFinanceLeads(): Promise<FinanceLead[]>;
   updateFinanceLead(id: string, patch: Partial<FinanceLead>): Promise<FinanceLead | null>;
+
+  // ---- Logins (WhatsApp code or Google) and owner photos ----
+  getOwnerByEmail(email: string): Promise<Owner | null>;
+  /** A renter's bookings, matched by phone and/or email, newest first. */
+  listBookingsForRenter(who: { phone?: string | null; email?: string | null }): Promise<Booking[]>;
+  /** Throws "LOGINS_NOT_SET_UP" when the login table doesn't exist yet. */
+  createLoginCode(input: Pick<LoginCode, "phone" | "code_hash" | "expires_at">): Promise<LoginCode>;
+  /** Codes sent to this phone since the given time, newest first. */
+  recentLoginCodes(phone: string, sinceIso: string): Promise<LoginCode[]>;
+  updateLoginCode(id: string, patch: Partial<Pick<LoginCode, "attempts" | "used_at">>): Promise<void>;
+  /** Saves an uploaded photo and returns its public URL. */
+  savePhoto(path: string, bytes: Uint8Array, contentType: string): Promise<string>;
+  /** Removes a photo saved by savePhoto. Missing files are ignored. */
+  deletePhoto(url: string): Promise<void>;
 }

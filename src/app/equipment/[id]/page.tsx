@@ -6,6 +6,7 @@ import { Badge, GoldBadge } from "@/components/ListingCard";
 import { commissionRateFor, lagosTodayIso } from "@/lib/bookings";
 import { listingPerks, ownerDisplayName, ownerPerks } from "@/lib/growth";
 import { loadPerks } from "@/lib/perks-server";
+import { photosOf } from "@/lib/photos";
 import { DELIVERY_ESTIMATE, formatNaira } from "@/lib/pricing";
 import { getStore } from "@/lib/store";
 import { storefrontPath } from "@/lib/storefront";
@@ -27,6 +28,7 @@ export default async function ListingPage({ params }: PageProps<"/equipment/[id]
   const op = ownerPerks(perks, listing.owner_id);
   const storefront = owner ? storefrontPath(owner, op) : null;
   const commissionRate = category ? await commissionRateFor(store, listing, category.commission_rate) : 0;
+  const photos = photosOf(listing);
   const delivery = DELIVERY_ESTIMATE[category?.kind ?? "heavy_plant"];
 
   return (
@@ -44,6 +46,16 @@ export default async function ListingPage({ params }: PageProps<"/equipment/[id]
       <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
         <div>
           <EquipmentTile listing={listing} categoryName={category?.name ?? ""} large />
+          {photos.length > 1 && (
+            <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
+              {photos.slice(1).map((url, i) => (
+                <a key={url} href={url} target="_blank" rel="noreferrer" className="overflow-hidden rounded-xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url} alt={`${listing.title}, photo ${i + 2}`} loading="lazy" className="aspect-square w-full object-cover transition hover:scale-105" />
+                </a>
+              ))}
+            </div>
+          )}
           <h1 className="mt-6 text-2xl md:text-3xl">{listing.title}</h1>
           <p className="mt-1 text-muted">{listing.area}, Lagos</p>
           <div className="mt-3 flex flex-wrap gap-1.5 text-xs">

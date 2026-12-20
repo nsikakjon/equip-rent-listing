@@ -23,7 +23,10 @@ export interface Listing {
   operator_available: boolean;
   operator_daily_kobo: number;
   delivery_available: boolean;
+  /** Cover photo: the first of photo_urls, kept here so cards and feeds need only one field. */
   image_url: string | null;
+  /** Owner-uploaded photos, cover first. Missing before the logins-and-photos migration. */
+  photo_urls?: string[] | null;
   status: ListingStatus;
   /** Code of the field marketer who brought this listing in, if any. */
   marketer_code?: string | null;
@@ -221,3 +224,14 @@ export type NewBookingInput = Omit<
   | "payout_fee_kobo"
   | "delivery_cost_kobo"
 >;
+
+/** A one-time WhatsApp login code. Only a hash of the code is stored. */
+export interface LoginCode {
+  id: string;
+  phone: string;
+  code_hash: string;
+  attempts: number;
+  expires_at: string;
+  used_at: string | null;
+  created_at: string;
+}
