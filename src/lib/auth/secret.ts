@@ -4,7 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 const g = globalThis as unknown as { __primemachAuthKey?: string };
 
 /**
- * Key for signing login cookies and hashing login codes. AUTH_SECRET if set; otherwise derived
+ * Key for signing login cookies. AUTH_SECRET if set; otherwise derived
  * from the Supabase service key (already secret and stable), so logins work with no new setting.
  * With neither (demo mode) a random key per process is used, so demo logins end on restart.
  */

@@ -178,7 +178,13 @@ export async function saveOwner(fd: FormData): Promise<void> {
   if (!owner) back(fd, { err: "Owner not found." });
   const bank = await bankDetails(fd, owner.business_name || owner.name);
   if ("error" in bank) back(fd, { err: String(bank.error) });
-  await store.updateOwner(id, { ...bank, verified: fd.get("verified") === "on" });
+  const email = str(fd, "email").toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) back(fd, { err: "That email address doesn't look right." });
+  if (email && email !== owner.email?.toLowerCase()) {
+    const taken = await store.getOwnerByEmail(email);
+    if (taken && taken.id !== owner.id) back(fd, { err: `${email} is already on ${taken.name}'s account.` });
+  }
+  await store.updateOwner(id, { ...bank, email: email || null, verified: fd.get("verified") === "on" });
   back(fd, { ok: `Saved ${owner.name}${bank.account_name ? ` · account: ${bank.account_name}` : ""}.` });
 }
 

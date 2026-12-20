@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
   if (!profile) return fail();
 
   const res = NextResponse.redirect(`${siteUrl()}${next}`);
-  res.cookies.set(...(await sessionCookie({ email: profile.email, name: profile.name })));
+  res.cookies.set(...(sessionCookie({ email: profile.email, name: profile.name })));
   res.cookies.delete({ name: OAUTH_COOKIE, path: "/auth/google" });
   return res;
 }

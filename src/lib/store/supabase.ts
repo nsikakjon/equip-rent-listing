@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Booking, Category, Listing, LoginCode, Marketer, MarketerPayout, Owner, Promotion } from "../types";
+import type { Booking, Category, Listing, Marketer, MarketerPayout, Owner, Promotion } from "../types";
 import type { Store } from "./types";
 
 // Postgres bigint comes back as number for values below 2^53, which covers any naira amount.
@@ -247,34 +247,10 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Store 
       const res = await db.from("equip_owners").select("*").ilike("email", likeLiteral(email.trim())).order("created_at").limit(1);
       return (must(res) as Owner[])[0] ?? null;
     },
-    async listBookingsForRenter({ phone, email }) {
-      // Two simple queries rather than one or() filter, so nothing in an email can change the filter.
-      const [byPhone, byEmail] = await Promise.all([
-        phone ? db.from("equip_bookings").select("*").eq("renter_phone", phone).limit(200) : null,
-        email ? db.from("equip_bookings").select("*").ilike("renter_email", likeLiteral(email.trim())).limit(200) : null,
-      ]);
-      const seen = new Map<string, Booking>();
-      for (const res of [byPhone, byEmail]) if (res) for (const b of must(res) as Booking[]) seen.set(b.id, b);
-      return [...seen.values()].sort((x, y) => y.created_at.localeCompare(x.created_at));
-    },
-    async createLoginCode(input) {
-      const res = await db.from("equip_login_codes").insert(input).select().single();
-      if (missingSchema(res.error)) throw new Error("LOGINS_NOT_SET_UP");
-      return must(res) as LoginCode;
-    },
-    async recentLoginCodes(phone, sinceIso) {
-      const res = await db
-        .from("equip_login_codes")
-        .select("*")
-        .eq("phone", phone)
-        .gte("created_at", sinceIso)
-        .order("created_at", { ascending: false })
-        .limit(20);
-      if (missingSchema(res.error)) return [];
-      return must(res) as LoginCode[];
-    },
-    async updateLoginCode(id, patch) {
-      must(await db.from("equip_login_codes").update(patch).eq("id", id).select());
+    async listBookingsForRenter(email) {
+      return must(
+        await db.from("equip_bookings").select("*").ilike("renter_email", likeLiteral(email.trim())).order("created_at", { ascending: false }).limit(200),
+      ) as Booking[];
     },
     async savePhoto(path, bytes, contentType) {
       const { error } = await db.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType, upsert: false, cacheControl: "31536000" });

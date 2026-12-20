@@ -14,7 +14,7 @@ export default async function AccountPage() {
   const user = await requireUser("/account");
   const store = getStore();
   const [bookings, owner] = await Promise.all([
-    store.listBookingsForRenter({ phone: user.phone, email: user.email }),
+    store.listBookingsForRenter(user.email),
     ownerFor(user),
   ]);
   const titles = new Map<number, string>();
@@ -22,7 +22,6 @@ export default async function AccountPage() {
     const l = await store.getListing(id);
     if (l) titles.set(id, l.title);
   }
-  const who = [user.phone && `+${user.phone}`, user.email].filter(Boolean).join(" · ");
 
   return (
     <div className="relative mx-auto max-w-4xl px-4 py-8">
@@ -30,8 +29,7 @@ export default async function AccountPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-muted">
-            Logged in as {who}
-            {!user.phone && <> · <Link href="/login?next=/account" className="underline">add WhatsApp number</Link></>}
+            Logged in as {user.email}
           </p>
           <h1 className="text-2xl md:text-4xl">{user.name ? `Hi ${user.name.split(" ")[0]}` : "Your account"}</h1>
         </div>
@@ -51,7 +49,7 @@ export default async function AccountPage() {
       ) : (
         <p className="mt-6 text-sm text-muted">
           Own equipment? <Link href="/list" className="underline">List it</Link>
-          {user.phone ? " to manage it here." : <> or <Link href="/login?next=/account" className="underline">add the WhatsApp number</Link> your machines are listed under.</>}
+ or, if you already have, ask us on WhatsApp to put this email on your owner account.
         </p>
       )}
 
@@ -72,7 +70,7 @@ export default async function AccountPage() {
           ))}
           {!bookings.length && (
             <p className="glass-light rounded-2xl p-5 text-sm text-muted">
-              No bookings {user.phone ? "under this number" : "under this email"} yet. <Link href="/equipment" className="underline">Browse equipment</Link>.
+              No bookings made with this email yet. <Link href="/equipment" className="underline">Browse equipment</Link>.
             </p>
           )}
         </div>

@@ -228,13 +228,3 @@ export type NewBookingInput = Omit<
   | "marketer_payout_ref"
 >;
 
-/** A one-time WhatsApp login code. Only a hash of the code is stored. */
-export interface LoginCode {
-  id: string;
-  phone: string;
-  code_hash: string;
-  attempts: number;
-  expires_at: string;
-  used_at: string | null;
-  created_at: string;
-}

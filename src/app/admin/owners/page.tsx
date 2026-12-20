@@ -74,6 +74,10 @@ export default async function AdminOwners({ searchParams }: { searchParams: Admi
                   <form action={saveOwner} className="mt-2 space-y-2">
                     <input type="hidden" name="id" value={o.id} />
                     <input type="hidden" name="back" value="/admin/owners" />
+                    <label className="block">
+                      <span className="text-muted">Login email (their Google account)</span>
+                      <input name="email" type="email" defaultValue={o.email ?? ""} className="field !w-52 !px-3 !py-1.5 !text-xs" />
+                    </label>
                     <BankFields banks={banks} current={o} />
                     <label className="flex items-center gap-2"><input type="checkbox" name="verified" defaultChecked={o.verified} /> Verified owner (badge on listings)</label>
                     <SmallButton tone="brand">Save</SmallButton>

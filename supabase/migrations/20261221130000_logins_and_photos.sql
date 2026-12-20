@@ -2,7 +2,8 @@
 -- Additive only: the shared Supabase project holds other products' live data.
 -- Nothing here touches Supabase Auth: logins are handled by the app itself.
 
--- One-time WhatsApp login codes. Only an HMAC of the code is stored; rows expire after 10 minutes.
+-- One-time WhatsApp login codes. Applied Dec 20 2026, then WhatsApp login was dropped the same day (Google only):
+-- the table is unused and empty. Kept here because it already exists in the database.
 create table if not exists public.equip_login_codes (
   id          uuid primary key default gen_random_uuid(),
   phone       text not null,

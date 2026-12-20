@@ -2,14 +2,12 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { authSecret } from "./secret";
 
 /**
- * A signed-in person. Owners and renters use the same login: a WhatsApp-verified phone number,
- * a Google-verified email, or both. What they can see is worked out from those on each request.
+ * A signed-in person. Owners and renters use the same login, Continue with Google; what they can
+ * see is worked out from their Google-verified email on each request.
  */
 export interface UserSession {
-  /** Phone in 234XXXXXXXXXX form, verified by a WhatsApp code. */
-  phone?: string;
-  /** Email verified by Google. */
-  email?: string;
+  /** Email verified by Google, lower case. */
+  email: string;
   name?: string;
   /** Expiry, seconds since epoch. */
   exp: number;
@@ -37,7 +35,7 @@ export function decodeSession(token: string | undefined, now = Date.now(), secre
   try {
     const s = JSON.parse(unb64(body)) as UserSession;
     if (typeof s.exp !== "number" || s.exp * 1000 < now) return null;
-    if (!s.phone && !s.email) return null;
+    if (typeof s.email !== "string" || !s.email) return null;
     return s;
   } catch {
     return null;

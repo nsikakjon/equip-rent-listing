@@ -1,4 +1,4 @@
-import type { Booking, Category, Listing, ListingFilter, LoginCode, Marketer, MarketerPayout, Owner, Promotion } from "../types";
+import type { Booking, Category, Listing, ListingFilter, Marketer, MarketerPayout, Owner, Promotion } from "../types";
 import type { Store } from "./types";
 import { DEMO_CATEGORIES, DEMO_LISTINGS, DEMO_MARKETERS, DEMO_OWNERS, demoPromotions } from "./demo-data";
 
@@ -15,7 +15,6 @@ export function createMemoryStore(): Store {
   const promotions: Promotion[] = demoPromotions();
   const marketerPayouts: MarketerPayout[] = [];
   const sessions = new Map<string, Record<string, unknown>>();
-  const loginCodes: LoginCode[] = [];
   // Demo photos live in memory as data URLs, so they vanish on restart like everything else here.
   const photos = new Map<string, string>();
   let nextListingId = Math.max(0, ...listings.map((l) => l.id)) + 1;
@@ -246,23 +245,9 @@ export function createMemoryStore(): Store {
       const e = email.trim().toLowerCase();
       return owners.find((o) => o.email?.toLowerCase() === e) ?? null;
     },
-    async listBookingsForRenter({ phone, email }) {
-      const e = email?.toLowerCase();
-      return [...bookings]
-        .reverse()
-        .filter((b) => (phone && b.renter_phone === phone) || (e && b.renter_email?.toLowerCase() === e));
-    },
-    async createLoginCode(input) {
-      const c: LoginCode = { ...input, id: crypto.randomUUID(), attempts: 0, used_at: null, created_at: new Date().toISOString() };
-      loginCodes.push(c);
-      return c;
-    },
-    async recentLoginCodes(phone, sinceIso) {
-      return loginCodes.filter((c) => c.phone === phone && c.created_at >= sinceIso).reverse();
-    },
-    async updateLoginCode(id, patch) {
-      const c = loginCodes.find((x) => x.id === id);
-      if (c) Object.assign(c, patch);
+    async listBookingsForRenter(email) {
+      const e = email.trim().toLowerCase();
+      return [...bookings].reverse().filter((b) => b.renter_email?.toLowerCase() === e);
     },
     async savePhoto(path, bytes, contentType) {
       const url = `data:${contentType};base64,${Buffer.from(bytes).toString("base64")}`;

@@ -38,33 +38,6 @@ export async function sendText(to: string, body: string): Promise<boolean> {
   return post(to, { type: "text", text: { preview_url: true, body } });
 }
 
-/**
- * Sends a login code. Free-form text only reaches people who messaged us in the last 24 hours,
- * so for everyone else this needs an approved "Authentication" template with a copy-code button,
- * named in WHATSAPP_OTP_TEMPLATE (language WHATSAPP_OTP_TEMPLATE_LANG, default en).
- */
-export async function sendLoginCode(to: string, code: string): Promise<boolean> {
-  const template = process.env.WHATSAPP_OTP_TEMPLATE?.trim();
-  if (!whatsappConfigured()) {
-    console.info(`[whatsapp:dry-run] login code for ${to}: ${code}`);
-    return true;
-  }
-  if (!template) {
-    return sendText(to, `${code} is your PrimeMach login code. It expires in 10 minutes. Never share it with anyone, including PrimeMach staff.`);
-  }
-  return post(to, {
-    type: "template",
-    template: {
-      name: template,
-      language: { code: process.env.WHATSAPP_OTP_TEMPLATE_LANG?.trim() || "en" },
-      components: [
-        { type: "body", parameters: [{ type: "text", text: code }] },
-        { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: code }] },
-      ],
-    },
-  });
-}
-
 /** Meta signs webhook POSTs with HMAC-SHA256 of the raw body using the app secret. */
 export function isValidMetaSignature(rawBody: string, header: string | null, appSecret: string): boolean {
   if (!header?.startsWith("sha256=")) return false;

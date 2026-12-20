@@ -20,7 +20,7 @@ export const DEMO_OWNERS: Owner[] = [
     name: "Demo Plant Hire",
     business_name: "Demo Plant Hire Ltd",
     phone: "2348000000001",
-    email: null,
+    email: "demo-owner@primemach.ng",
     verified: true,
     created_at: "2026-11-18T00:00:00.000Z",
     slug: "demo-plant-hire",

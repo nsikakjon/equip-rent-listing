@@ -9,13 +9,11 @@ export async function currentUser(): Promise<UserSession | null> {
   return decodeSession((await cookies()).get(USER_COOKIE)?.value);
 }
 
-/** The login cookie, keeping whatever the person already verified (so phone + Google can be combined). */
-export async function sessionCookie(add: { phone?: string; email?: string; name?: string }) {
-  const prev = await currentUser();
-  const merged = { phone: add.phone ?? prev?.phone, email: add.email ?? prev?.email, name: add.name ?? prev?.name };
+/** The login cookie for someone Google has just verified. */
+export function sessionCookie(who: { email: string; name?: string }) {
   return [
     USER_COOKIE,
-    encodeSession(merged),
+    encodeSession(who),
     {
       httpOnly: true,
       sameSite: "lax" as const,
@@ -26,20 +24,13 @@ export async function sessionCookie(add: { phone?: string; email?: string; name?
   ] as const;
 }
 
-/** Signs in from a server action. */
-export async function signIn(add: { phone?: string; email?: string; name?: string }): Promise<void> {
-  (await cookies()).set(...(await sessionCookie(add)));
-}
-
 export async function signOut(): Promise<void> {
   (await cookies()).delete({ name: USER_COOKIE, path: "/" });
 }
 
-/** The owner account matching the signed-in phone (first) or Google email. */
+/** The owner account whose email matches the Google login. */
 export async function ownerFor(user: UserSession | null): Promise<Owner | null> {
-  if (!user) return null;
-  const store = getStore();
-  return (user.phone ? await store.getOwnerByPhone(user.phone) : null) ?? (user.email ? await store.getOwnerByEmail(user.email) : null);
+  return user ? getStore().getOwnerByEmail(user.email) : null;
 }
 
 export async function requireUser(next: string): Promise<UserSession> {

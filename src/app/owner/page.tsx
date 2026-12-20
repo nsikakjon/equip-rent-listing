@@ -5,7 +5,7 @@ import { OwnerPortal } from "./OwnerPortal";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Owner portal · PrimeMach", robots: { index: false, follow: false } };
 
-/** The owner portal for a logged-in owner (matched by WhatsApp number, or by Google email). */
+/** The owner portal for a logged-in owner (matched by their Google email). */
 export default async function OwnerHome({ searchParams }: PageProps<"/owner">) {
   const user = await requireUser("/owner");
   const owner = await ownerFor(user);
@@ -14,8 +14,8 @@ export default async function OwnerHome({ searchParams }: PageProps<"/owner">) {
     <div className="mx-auto max-w-md px-4 py-12">
       <h1 className="text-2xl">No machines under this login</h1>
       <p className="mt-3 text-muted">
-        We couldn&apos;t find an owner account for {user.phone ? `+${user.phone}` : user.email}.
-        {user.phone ? "" : " Try logging in with the WhatsApp number your machines are listed under."}
+        We couldn&apos;t find an owner account with the email {user.email}. If your machines are listed with us,
+        message us on WhatsApp and we&apos;ll add this email to your account.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/list" className="btn !py-2">List equipment</Link>

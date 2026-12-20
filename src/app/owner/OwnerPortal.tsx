@@ -305,10 +305,10 @@ export async function OwnerPortal({ owner, token, sp }: { owner: Owner; token: s
           {token ? (
             <p className="mt-4 text-xs text-muted">
               Keep this page private: anyone with the link can see it. Easier and safer:{" "}
-              <Link href="/login?next=/owner" className="underline">log in with your WhatsApp number</Link> instead.
+              <Link href="/login?next=/owner" className="underline">log in with Google</Link> instead.
             </p>
           ) : (
-            <p className="mt-4 text-xs text-muted">Logged in as {owner.phone ? `+${owner.phone}` : owner.email}. <Link href="/account" className="underline">Your account</Link></p>
+            <p className="mt-4 text-xs text-muted">Logged in as {owner.email}. <Link href="/account" className="underline">Your account</Link></p>
           )}
         </div>
       </section>

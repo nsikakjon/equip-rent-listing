@@ -14,7 +14,7 @@ export function ListingForm({ categories, marketerCode }: { categories: Category
         <div className="mx-auto mb-4 h-1 w-14 rounded-full bg-brand" />
         <p className="text-lg font-semibold">Listing received</p>
         <p className="mt-2 text-muted">{state.message}</p>
-        <p className="mt-5 text-sm">Add photos while you wait: renters book machines they can see.</p>
+        <p className="mt-5 text-sm">Add photos while you wait: log in with Google using the email you gave us.</p>
         <a href="/login?next=/owner%23photos" className="btn mt-3 !py-2">Log in to add photos</a>
       </div>
     );

@@ -3,7 +3,6 @@ import { googleConfigured } from "@/lib/auth/google";
 import { safeNext } from "@/lib/auth/session";
 import { currentUser } from "@/lib/auth/user";
 import { redirect } from "next/navigation";
-import { LoginForm } from "./LoginForm";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Log in · PrimeMach", robots: { index: false, follow: false } };
@@ -11,42 +10,31 @@ export const metadata = { title: "Log in · PrimeMach", robots: { index: false, 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const sp = await searchParams;
   const next = safeNext(typeof sp.next === "string" ? sp.next : null);
-  // Someone signed in with Google can still add their WhatsApp number (owners are matched by phone).
-  const user = await currentUser();
-  if (user?.phone) redirect(next);
-  const wa = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "") || null;
+  if (await currentUser()) redirect(next);
   const google = googleConfigured();
 
   return (
     <div className="relative mx-auto max-w-md px-4 py-10">
       <div className="pointer-events-none absolute right-0 top-0 -z-10 h-72 w-72 rounded-full bg-brand opacity-25 blur-[110px]" />
-      <h1 className="text-2xl md:text-3xl">{user ? "Add your WhatsApp number" : "Log in"}</h1>
-      <p className="mt-2 text-muted">
-        {user
-          ? `You're logged in as ${user.email}. Add your WhatsApp number to see bookings and machines under it.`
-          : "For renters and equipment owners. No password: we send a code to your WhatsApp."}
-      </p>
+      <h1 className="text-2xl md:text-3xl">Log in</h1>
+      <p className="mt-2 text-muted">For renters and equipment owners. No password: use your Google account.</p>
 
-      <div className="glass-light mt-6 space-y-5 rounded-3xl p-6">
+      <div className="glass-light mt-6 space-y-4 rounded-3xl p-6">
         {sp.err === "google" && (
           <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-            Google sign-in didn&apos;t work. Please try again, or use your WhatsApp number.
+            Google sign-in didn&apos;t work. Please try again.
           </p>
         )}
-        <LoginForm next={next} whatsapp={wa} />
-        {google && !user && (
-          <>
-            <div className="flex items-center gap-3 text-xs text-muted">
-              <span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" />
-            </div>
-            <a href={`/auth/google?next=${encodeURIComponent(next)}`} className="btn-ghost w-full gap-3">
-              <GoogleMark /> Continue with Google
-            </a>
-          </>
+        {google ? (
+          <a href={`/auth/google?next=${encodeURIComponent(next)}`} className="btn-ghost w-full gap-3">
+            <GoogleMark /> Continue with Google
+          </a>
+        ) : (
+          <p className="text-sm text-muted">Logging in isn&apos;t switched on yet. Please message us on WhatsApp in the meantime.</p>
         )}
       </div>
       <p className="mt-6 text-sm text-muted">
-        Owners: log in with the WhatsApp number your machines are listed under{google ? ", or the Google account with the same email" : ""}.
+        Owners: use the Google account with the email we have for you. Need it changed? Message us on WhatsApp.
         Not listed yet? <Link href="/list" className="underline">List equipment</Link>.
       </p>
     </div>
