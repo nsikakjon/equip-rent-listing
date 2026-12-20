@@ -44,6 +44,7 @@ Sign in with `ADMIN_PASSWORD`. Tabs:
 | Marketers | Add marketers with a code and commission rate (default 3% of rental). Shows their links, listings, paid bookings and commission earned |
 | Owners | Owner profiles, what they've earned and are owed, and their payout bank account |
 | Renters | One profile per phone number across web and WhatsApp: bookings, spend, how they came in |
+| Guide | The product guide: every feature and section of the app, fees, booking statuses, owner products and the daily routine. Live prices are read from the code. Update its text (`src/app/admin/guide/page.tsx`) when a feature changes |
 
 WhatsApp conversations are handled in the yarnoga back office; the admin links to it (`WHATSAPP_INBOX_URL`).
 
