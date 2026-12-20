@@ -11,6 +11,8 @@ const TABS = [
   ["/admin/marketers", "Marketers"],
   ["/admin/owners", "Owners"],
   ["/admin/renters", "Renters"],
+  ["/admin/growth", "Growth"],
+  ["/admin/finance", "Finance"],
 ] as const;
 
 // WhatsApp conversations live in the yarnoga back office; the dashboard links out to it.

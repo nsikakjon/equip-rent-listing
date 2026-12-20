@@ -101,3 +101,17 @@ until we switch them to approved templates.
 - Owner and renter logins (WhatsApp one-time code), photo uploads
 - Flutterwave as a second payment option
 - Operator booking fee, verification badges, featured listings, corporate credit accounts
+
+## Paid owner products (growth)
+
+Owners can pay to grow their bookings. Prices and rules are in `src/lib/growth.ts`.
+
+- **Visibility:** featured listing (homepage, `/featured`, the website's Featured section), top of category, sponsored search, homepage banner.
+- **Trust:** Verified Gold (yearly, after a yard visit) and inspection and certification (12 months).
+- **Plans:** Owner Pro and Fleet: lower commission, unlimited listings (free owners get 3), a storefront at `/yards/<slug>`, a booking calendar, and for Fleet, use and idle alerts per machine.
+- **Services:** GPS tracker, instant payout (2%, min ₦500), financing and lease-to-own leads at `/finance`.
+- **Renters:** premium cover (damage and theft, 15%) alongside the 10% damage waiver, and delivery quotes added before payment.
+
+Owners buy in their private portal (`/owner/<token>`). Create the link in Admin → Owners and send it on WhatsApp.
+Purchases are paid with Paystack (references start `PMG-`) and go live at once; Gold, inspections, GPS and banners wait in Admin → Growth for approval.
+Without Supabase, open `/owner/demo-owner` to try it on demo data. Run `supabase/migrations/20261220120000_owner_growth.sql` before using it live; until then the public site works as before.

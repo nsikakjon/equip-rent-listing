@@ -100,3 +100,14 @@ describe("helpers", () => {
     expect(deliveryPrice(N(100_000))).toBe(N(115_000));
   });
 });
+
+describe("premium cover", () => {
+  it("charges 15% and keeps the low deposit", () => {
+    const q = quote({
+      dailyRateKobo: 100_000_00, days: 2, commissionRate: 0.12, isOwnInventory: false, equipmentValueKobo: 0,
+      damageWaiver: true, coverTier: "premium", withOperator: false, operatorDailyKobo: 0,
+    });
+    expect(q.waiverKobo).toBe(30_000_00);
+    expect(q.depositKobo).toBe(100_000_00);
+  });
+});

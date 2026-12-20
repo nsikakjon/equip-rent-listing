@@ -52,6 +52,29 @@
     updateQuote();
   }
 
+  // Featured machines, sold to owners as a paid placement. Hidden if the app has none or can't be reached.
+  const featuredGrid = $("[data-featured]");
+  if (featuredGrid && appUrl) {
+    fetch(appUrl + "/api/featured")
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then(({ items }) => {
+        if (!items || !items.length) return;
+        items.slice(0, 4).forEach((it) => {
+          const a = document.createElement("a");
+          a.className = "fleet-item";
+          a.href = it.url;
+          const h = document.createElement("h3");
+          h.textContent = it.title;
+          const p = document.createElement("p");
+          p.textContent = [it.area, naira(it.daily_rate_naira) + " / day", it.gold ? "★ Verified Gold" : ""].filter(Boolean).join(" · ");
+          a.append(h, p);
+          featuredGrid.append(a);
+        });
+        featuredGrid.closest("section").hidden = false;
+      })
+      .catch(() => {});
+  }
+
   // Mobile menu
   const menuBtn = $(".menu-btn");
   const menu = $("#mobile-menu");

@@ -1,6 +1,6 @@
-import type { Booking, Category, Listing, ListingFilter, Marketer, Owner } from "../types";
+import type { Booking, Category, FinanceLead, Listing, ListingFilter, Marketer, Owner, Promotion } from "../types";
 import type { Store } from "./types";
-import { DEMO_CATEGORIES, DEMO_LISTINGS, DEMO_MARKETERS, DEMO_OWNERS } from "./demo-data";
+import { DEMO_CATEGORIES, DEMO_LISTINGS, DEMO_MARKETERS, DEMO_OWNERS, demoPromotions } from "./demo-data";
 
 /**
  * In-process store seeded with demo data. Used when Supabase is not configured,
@@ -12,6 +12,8 @@ export function createMemoryStore(): Store {
   const listings: Listing[] = structuredClone(DEMO_LISTINGS);
   const marketers: Marketer[] = structuredClone(DEMO_MARKETERS);
   const bookings: Booking[] = [];
+  const promotions: Promotion[] = demoPromotions();
+  const leads: FinanceLead[] = [];
   const sessions = new Map<string, Record<string, unknown>>();
   let nextListingId = Math.max(0, ...listings.map((l) => l.id)) + 1;
 
@@ -95,6 +97,8 @@ export function createMemoryStore(): Store {
         marketer_code: input.marketer_code ?? null,
         payout_reference: null,
         payout_at: null,
+        payout_fee_kobo: 0,
+        delivery_cost_kobo: null,
         created_at: new Date().toISOString(),
       };
       bookings.push(booking);
@@ -154,6 +158,66 @@ export function createMemoryStore(): Store {
       const created: Marketer = { ...m, created_at: m.created_at ?? new Date().toISOString() };
       marketers.push(created);
       return created;
+    },
+    async getOwnerByPhone(phone) {
+      return owners.find((o) => o.phone === phone) ?? null;
+    },
+    async getOwnerByToken(token) {
+      return (token && owners.find((o) => o.portal_token === token)) || null;
+    },
+    async getOwnerBySlug(slug) {
+      return owners.find((o) => o.slug === slug) ?? null;
+    },
+    async listPromotions(filter = {}) {
+      return promotions
+        .filter((p) => !filter.ownerId || p.owner_id === filter.ownerId)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+    async getPromotion(reference) {
+      return promotions.find((p) => p.reference === reference) ?? null;
+    },
+    async createPromotion(input) {
+      const p: Promotion = {
+        id: crypto.randomUUID(),
+        status: "awaiting_payment",
+        starts_at: null,
+        ends_at: null,
+        payment_reference: null,
+        paid_at: null,
+        admin_note: null,
+        created_at: new Date().toISOString(),
+        ...input,
+      };
+      promotions.push(p);
+      return p;
+    },
+    async updatePromotion(reference, patch) {
+      const p = promotions.find((x) => x.reference === reference);
+      if (!p) return null;
+      Object.assign(p, patch);
+      return p;
+    },
+    async createFinanceLead(input) {
+      const lead: FinanceLead = {
+        ...input,
+        id: crypto.randomUUID(),
+        status: "new",
+        partner: null,
+        referral_fee_kobo: null,
+        note: null,
+        created_at: new Date().toISOString(),
+      };
+      leads.push(lead);
+      return lead;
+    },
+    async listFinanceLeads() {
+      return [...leads].reverse();
+    },
+    async updateFinanceLead(id, patch) {
+      const l = leads.find((x) => x.id === id);
+      if (!l) return null;
+      Object.assign(l, patch);
+      return l;
     },
   };
 }

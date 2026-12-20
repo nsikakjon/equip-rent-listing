@@ -29,18 +29,50 @@ export function payerEmail(booking: Pick<Booking, "renter_email" | "renter_phone
  * owner payout is released manually after return and inspection, escrow-style.
  */
 export async function initializeCheckout(booking: Booking, callbackUrl: string): Promise<string> {
-  // Paystack references are single-use, so add a suffix in case the renter retries.
-  const reference = `${booking.reference}-${Date.now().toString(36).toUpperCase()}`;
+  return initializeTransaction({
+    email: payerEmail(booking),
+    amountKobo: booking.total_due_kobo,
+    baseReference: booking.reference,
+    callbackUrl,
+    metadata: { booking_reference: booking.reference, renter_phone: booking.renter_phone },
+  });
+}
+
+/** Checkout for an owner buying a paid product (featured week, Pro month...). */
+export async function initializePromotionCheckout(
+  promo: { reference: string; amount_kobo: number },
+  owner: { phone: string; email: string | null },
+  callbackUrl: string,
+): Promise<string> {
+  const domain = process.env.PAYSTACK_FALLBACK_EMAIL_DOMAIN || "renters.primemach.ng";
+  return initializeTransaction({
+    email: owner.email || `${owner.phone}@${domain}`,
+    amountKobo: promo.amount_kobo,
+    baseReference: promo.reference,
+    callbackUrl,
+    metadata: { promotion_reference: promo.reference, owner_phone: owner.phone },
+  });
+}
+
+async function initializeTransaction(t: {
+  email: string;
+  amountKobo: number;
+  baseReference: string;
+  callbackUrl: string;
+  metadata: Record<string, string>;
+}): Promise<string> {
+  // Paystack references are single-use, so add a suffix in case the payer retries.
+  const reference = `${t.baseReference}-${Date.now().toString(36).toUpperCase()}`;
   const res = await fetch(`${API}/transaction/initialize`, {
     method: "POST",
     headers: { Authorization: `Bearer ${secretKey().trim()}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      email: payerEmail(booking),
-      amount: booking.total_due_kobo,
+      email: t.email,
+      amount: t.amountKobo,
       currency: "NGN",
       reference,
-      callback_url: callbackUrl,
-      metadata: { booking_reference: booking.reference, renter_phone: booking.renter_phone },
+      callback_url: t.callbackUrl,
+      metadata: t.metadata,
     }),
   });
   const body = (await res.json()) as { status: boolean; message: string; data?: { authorization_url: string } };
@@ -52,6 +84,7 @@ export interface VerifiedTransaction {
   reference: string;
   amountKobo: number;
   bookingReference: string | null;
+  promotionReference: string | null;
   paidAt: string | null;
 }
 
@@ -69,7 +102,7 @@ export async function verifyTransaction(reference: string): Promise<VerifiedTran
       amount: number;
       currency: string;
       paid_at: string | null;
-      metadata?: { booking_reference?: string } | string | null;
+      metadata?: { booking_reference?: string; promotion_reference?: string } | string | null;
     };
   };
   const d = body.data;
@@ -79,6 +112,7 @@ export async function verifyTransaction(reference: string): Promise<VerifiedTran
     reference: d.reference,
     amountKobo: d.amount,
     bookingReference: meta.booking_reference ?? null,
+    promotionReference: meta.promotion_reference ?? null,
     paidAt: d.paid_at,
   };
 }

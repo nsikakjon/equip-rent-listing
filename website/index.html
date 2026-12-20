@@ -82,6 +82,16 @@
       </div>
     </section>
 
+    <!-- Featured machines: filled from the app (/api/featured) and hidden when there are none -->
+    <section class="section container" id="featured" hidden>
+      <div class="section-head reveal">
+        <p class="eyebrow">Featured</p>
+        <h2>Ready to book this week.</h2>
+      </div>
+      <div class="fleet" data-featured></div>
+      <a class="text-link" data-app="/featured">All featured machines →</a>
+    </section>
+
     <!-- Fleet -->
     <section class="section container" id="fleet">
       <div class="section-head reveal">
@@ -138,8 +148,12 @@
           <p class="eyebrow">For equipment owners</p>
           <h2>Idle machines earn nothing.</h2>
           <p class="lead">List free. We find contractors, collect payment before anything leaves your yard, and protect your machine. You pay 12% on heavy plant and 20% on small tools, and keep all operator pay.</p>
+          <p class="lead">Want more bookings? Get featured, earn a Verified Gold badge, or go Pro for lower commission and your own storefront.</p>
         </div>
-        <a class="btn btn-brand" data-app="/list">List your equipment</a>
+        <div class="owners-actions">
+          <a class="btn btn-brand" data-app="/list">List your equipment</a>
+          <a class="text-link" data-app="/grow">Owner plans →</a>
+        </div>
       </div>
     </section>
 

@@ -62,7 +62,80 @@ export interface Owner extends PayoutDetails {
   email: string | null;
   verified: boolean;
   created_at?: string;
+  /** Public storefront address: app.primemach.ng/yards/<slug> (Pro and Fleet plans). */
+  slug?: string | null;
+  bio?: string | null;
+  /** Secret part of the owner's portal link (/owner/<token>), sent to them on WhatsApp. */
+  portal_token?: string | null;
+  /** Owner opted in to being paid once the machine is on hire, for a small fee. */
+  instant_payout?: boolean;
 }
+
+/** Damage cover a renter picks: none (bigger deposit), standard (accidental damage) or premium (damage and theft). */
+export type CoverTier = "none" | "standard" | "premium";
+
+/** Paid products owners buy to grow. Prices and rules live in src/lib/growth.ts. */
+export type ProductKind =
+  | "featured"
+  | "category_top"
+  | "sponsored"
+  | "banner"
+  | "gold"
+  | "pro"
+  | "fleet"
+  | "inspection"
+  | "gps";
+
+export type PromotionStatus = "awaiting_payment" | "paid" | "active" | "expired" | "cancelled";
+
+/** One purchase of a paid owner product (a featured week, a Pro month, an inspection...). */
+export interface Promotion {
+  id: string;
+  reference: string;
+  owner_id: string;
+  listing_id: number | null;
+  kind: ProductKind;
+  /** Units bought: weeks, months, days or years depending on the product. */
+  quantity: number;
+  amount_kobo: number;
+  status: PromotionStatus;
+  /** Sponsored search: words renters type that should show this listing first. */
+  keywords: string | null;
+  /** Homepage banner text. */
+  headline: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  payment_reference: string | null;
+  paid_at: string | null;
+  admin_note: string | null;
+  created_at: string;
+}
+
+export type NewPromotionInput = Pick<Promotion, "reference" | "owner_id" | "listing_id" | "kind" | "quantity" | "amount_kobo" | "keywords" | "headline"> &
+  Partial<Pick<Promotion, "status" | "starts_at" | "ends_at" | "admin_note" | "payment_reference" | "paid_at">>;
+
+export type FinanceLeadStatus = "new" | "contacted" | "referred" | "won" | "lost";
+
+/** Someone asking for equipment financing or lease-to-own, passed to partner banks for a referral fee. */
+export interface FinanceLead {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  business_name: string | null;
+  kind: "lease_to_own" | "loan" | "refinance";
+  equipment: string;
+  amount_kobo: number | null;
+  timeline: string | null;
+  owner_id: string | null;
+  status: FinanceLeadStatus;
+  partner: string | null;
+  referral_fee_kobo: number | null;
+  note: string | null;
+  created_at: string;
+}
+
+export type NewFinanceLeadInput = Pick<FinanceLead, "name" | "phone" | "email" | "business_name" | "kind" | "equipment" | "amount_kobo" | "timeline" | "owner_id">;
 
 export type BookingStatus =
   | "requested"
@@ -87,6 +160,8 @@ export interface Booking {
   with_operator: boolean;
   wants_delivery: boolean;
   damage_waiver: boolean;
+  /** Older rows have no tier: read them as "standard" when damage_waiver is on. */
+  cover_tier?: CoverTier;
   rental_kobo: number;
   operator_kobo: number;
   service_fee_kobo: number;
@@ -104,6 +179,10 @@ export interface Booking {
   marketer_code?: string | null;
   payout_reference?: string | null;
   payout_at?: string | null;
+  /** Fee kept for paying the owner early (instant payout), in kobo. */
+  payout_fee_kobo?: number;
+  /** What haulage costs us; delivery_kobo is that plus our margin. */
+  delivery_cost_kobo?: number | null;
   created_at: string;
 }
 
@@ -139,4 +218,6 @@ export type NewBookingInput = Omit<
   | "delivery_kobo"
   | "payout_reference"
   | "payout_at"
+  | "payout_fee_kobo"
+  | "delivery_cost_kobo"
 >;

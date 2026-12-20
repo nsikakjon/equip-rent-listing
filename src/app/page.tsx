@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ListingCard } from "@/components/ListingCard";
+import { listingPerks, ownerPerks, rankListings, todaysBanner } from "@/lib/growth";
+import { loadPerks } from "@/lib/perks-server";
 import { getStore } from "@/lib/store";
+import { storefrontPath } from "@/lib/storefront";
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +16,14 @@ const PROMISES = [
 
 export default async function Home() {
   const store = getStore();
-  const [categories, listings] = await Promise.all([store.listCategories(), store.listListings({}, 8)]);
+  const [categories, all, perks] = await Promise.all([store.listCategories(), store.listListings({}, 60), loadPerks(store)]);
   const catName = new Map(categories.map((c) => [c.slug, c.name]));
+  const featured = all.filter((l) => listingPerks(perks, l.id).featured).slice(0, 4);
+  const featuredIds = new Set(featured.map((l) => l.id));
+  const listings = rankListings(all.filter((l) => !featuredIds.has(l.id)), perks).slice(0, 8);
+  const banner = todaysBanner(perks);
+  const bannerOwner = banner ? await store.getOwner(banner.owner_id) : null;
+  const bannerHref = bannerOwner ? storefrontPath(bannerOwner, ownerPerks(perks, bannerOwner.id)) ?? "/featured" : "/featured";
 
   return (
     <>
@@ -61,6 +70,44 @@ export default async function Home() {
         </div>
       </section>
 
+      {banner && (
+        <section className="mx-auto max-w-6xl px-4 pt-10">
+          <Link
+            href={bannerHref}
+            className="glass-light flex flex-col items-start justify-between gap-3 rounded-3xl border-l-4 !border-l-brand p-6 transition hover:-translate-y-0.5 md:flex-row md:items-center"
+          >
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-muted">Sponsored · {bannerOwner?.business_name || bannerOwner?.name}</p>
+              <p className="mt-1 font-[family-name:var(--font-head)] text-lg md:text-xl">{banner.headline}</p>
+            </div>
+            <span className="btn-ghost shrink-0 !py-2">See their machines →</span>
+          </Link>
+        </section>
+      )}
+
+      {featured.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pt-14">
+          <div className="mb-8 flex items-end justify-between gap-4">
+            <h2 className="text-3xl md:text-4xl">Featured</h2>
+            <Link href="/featured" className="text-sm font-medium hover:underline">
+              All featured →
+            </Link>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map((l) => (
+              <ListingCard
+                key={l.id}
+                listing={l}
+                categoryName={catName.get(l.category_slug) ?? ""}
+                tag="Featured"
+                perks={listingPerks(perks, l.id)}
+                gold={ownerPerks(perks, l.owner_id).gold}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="mb-8 flex items-end justify-between gap-4">
           <h2 className="text-3xl font-bold uppercase md:text-4xl">Available now</h2>
@@ -69,8 +116,15 @@ export default async function Home() {
           </Link>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {listings.map((l) => (
-            <ListingCard key={l.id} listing={l} categoryName={catName.get(l.category_slug) ?? ""} />
+          {listings.map(({ listing: l, tag }) => (
+            <ListingCard
+              key={l.id}
+              listing={l}
+              categoryName={catName.get(l.category_slug) ?? ""}
+              tag={tag}
+              perks={listingPerks(perks, l.id)}
+              gold={ownerPerks(perks, l.owner_id).gold}
+            />
           ))}
         </div>
       </section>
@@ -94,11 +148,19 @@ export default async function Home() {
             <h2 className="text-3xl font-bold uppercase">
               Own equipment <span className="text-brand">that sits idle?</span>
             </h2>
-            <p className="mt-2 text-white/70">List it free. We find renters, handle payment and protect your machine.</p>
+            <p className="mt-2 text-white/70">
+              List it free. We find renters, handle payment and protect your machine. Want more bookings? Get featured,
+              verified or go Pro.
+            </p>
           </div>
-          <Link href="/list" className="btn">
-            List your equipment
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/list" className="btn">
+              List your equipment
+            </Link>
+            <Link href="/grow" className="inline-flex items-center rounded-full border border-white/25 px-6 py-3 transition hover:border-white">
+              Grow with PrimeMach
+            </Link>
+          </div>
         </div>
       </section>
     </>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { changeBookingOptions } from "@/app/actions";
 import { STATUS_LABEL } from "@/lib/bookings";
-import { formatNaira } from "@/lib/pricing";
+import { COVER_LABEL, coverTierOf, formatNaira } from "@/lib/pricing";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +17,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
   if (!booking) notFound();
   const listing = await store.getListing(booking.listing_id);
   const payable = booking.status === "requested" || booking.status === "confirmed";
+  const tier = coverTierOf(booking.damage_waiver, booking.cover_tier);
 
   return (
     <div className="relative mx-auto max-w-3xl px-4 py-10">
@@ -58,8 +59,9 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
             <Money k="Rental" v={booking.rental_kobo} />
             {booking.operator_kobo > 0 && <Money k="Operator" v={booking.operator_kobo} />}
             <Money k="Service fee" v={booking.service_fee_kobo} />
-            {booking.waiver_kobo > 0 && <Money k="Damage waiver" v={booking.waiver_kobo} />}
+            {booking.waiver_kobo > 0 && <Money k={COVER_LABEL[tier]} v={booking.waiver_kobo} />}
             <Money k="Refundable deposit" v={booking.deposit_kobo} />
+            {booking.delivery_kobo != null && booking.delivery_kobo > 0 && <Money k="Delivery" v={booking.delivery_kobo} />}
             <div className="flex justify-between border-t border-line pt-2 text-base font-bold">
               <dt>{payable ? "Total to pay" : "Total paid"}</dt>
               <dd>{formatNaira(booking.total_due_kobo)}</dd>
@@ -77,8 +79,14 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
         <form action={changeBookingOptions} className="mt-6 space-y-3 glass-light rounded-2xl p-5 text-sm">
           <h2 className="font-semibold">Change options before paying</h2>
           <input type="hidden" name="reference" value={booking.reference} />
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="damageWaiver" defaultChecked={booking.damage_waiver} /> Damage waiver (10% of rental, lower deposit)
+          <input type="hidden" name="damageWaiver" value="true" />
+          <label className="block">
+            <span className="label">Protection</span>
+            <select name="coverTier" defaultValue={tier} className="field">
+              <option value="standard">Damage waiver (10% of rental, lower deposit)</option>
+              <option value="premium">Premium cover: damage and theft (15% of rental)</option>
+              <option value="none">No cover (bigger refundable deposit)</option>
+            </select>
           </label>
           {listing.operator_available && (
             <label className="flex items-center gap-2">
