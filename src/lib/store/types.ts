@@ -5,6 +5,7 @@ import type {
   Promotion,
   Listing,
   Marketer,
+  MarketerPayout,
   ListingFilter,
   NewBookingInput,
   NewListingInput,
@@ -39,6 +40,21 @@ export interface Store {
   listMarketers(): Promise<Marketer[]>;
   getMarketer(code: string): Promise<Marketer | null>;
   upsertMarketer(m: Omit<Marketer, "created_at"> & { created_at?: string }): Promise<Marketer>;
+
+  // ---- Marketer payouts and the marketer's own page ----
+  getMarketerByToken(token: string): Promise<Marketer | null>;
+  /** Newest first. Returns [] if the payouts table doesn't exist yet. */
+  listMarketerPayouts(filter?: { code?: string }): Promise<MarketerPayout[]>;
+  getMarketerPayout(reference: string): Promise<MarketerPayout | null>;
+  createMarketerPayout(p: Omit<MarketerPayout, "created_at" | "settled_at"> & { settled_at?: string | null }): Promise<MarketerPayout>;
+  updateMarketerPayout(reference: string, patch: Partial<MarketerPayout>): Promise<MarketerPayout | null>;
+  /**
+   * Marks bookings as covered by a payout, only where no payout covers them yet (so two runs can't pay twice).
+   * Returns the references actually claimed.
+   */
+  claimMarketerCommission(claims: { reference: string; commissionKobo: number }[], payoutRef: string): Promise<string[]>;
+  /** Frees the bookings of a failed or reversed payout so the next run pays them again. */
+  releaseMarketerCommission(payoutRef: string): Promise<void>;
 
   // ---- Paid owner products, and storefronts ----
   getOwnerByPhone(phone: string): Promise<Owner | null>;

@@ -131,7 +131,7 @@ export function computeStats(
     if (isPaid(b)) {
       r.paidBookings++;
       r.paidRentalKobo += b.rental_kobo;
-      r.earnedKobo += Math.round(b.rental_kobo * r.rate);
+      r.earnedKobo += b.marketer_commission_kobo ?? Math.round(b.rental_kobo * r.rate);
       if (recent(b.paid_at ?? b.created_at)) r.paidBookings30d++;
     }
   }

@@ -40,6 +40,7 @@ export const DEMO_MARKETERS: Marketer[] = [
     area: "Lekki",
     commission_rate: 0.03,
     active: true,
+    portal_token: "demo-lekki-marketer",
     created_at: "2026-12-01T00:00:00.000Z",
   },
 ];

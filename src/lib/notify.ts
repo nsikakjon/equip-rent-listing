@@ -1,6 +1,7 @@
 import { formatNaira } from "./pricing";
 import { sendText } from "./whatsapp/client";
-import type { Booking, Listing, Owner, Promotion } from "./types";
+import type { Booking, Listing, Marketer, MarketerPayout, Owner, Promotion } from "./types";
+import type { PayoutRunReport } from "./marketer-payouts";
 
 /**
  * Operations alerts go to OPS_WHATSAPP_NUMBER. Note: free-form WhatsApp messages only
@@ -49,3 +50,28 @@ export async function notifyPromotion(p: Promotion, owner: Owner | null) {
   }
 }
 
+/** Tells the marketer their commission has landed, with the link to their own page. */
+export async function notifyMarketerPaid(m: Marketer, p: MarketerPayout) {
+  if (!m.phone) return;
+  const site = (process.env.PUBLIC_SITE_URL || "").replace(/\/$/, "");
+  const link = m.portal_token && site ? `\n\nSee your numbers: ${site}/m/${m.portal_token}` : "";
+  try {
+    await sendText(
+      m.phone.replace(/\D/g, ""),
+      `Hi ${m.name.split(" ")[0]}, we've sent you *${formatNaira(p.amount_kobo)}* commission for ${p.booking_refs.length} booking${p.booking_refs.length === 1 ? "" : "s"} (ref ${p.reference}). Thank you!${link}`,
+    );
+  } catch (err) {
+    console.error("Marketer payout message failed", err);
+  }
+}
+
+/** One line per marketer paid or held back, after each payout run. */
+export async function notifyPayoutRun(r: PayoutRunReport) {
+  if (!r.sent.length && !r.errors.length) return;
+  const lines = [
+    ...r.sent.map((s) => `${s.code} ${s.name}: ${formatNaira(s.amountKobo)} (${s.status})`),
+    ...r.skipped.map((s) => `${s.code} held ${formatNaira(s.readyKobo)}: ${s.reason}`),
+    ...r.errors.map((e) => `Problem: ${e}`),
+  ];
+  await toOps(`Marketer payouts\n${lines.join("\n")}`);
+}

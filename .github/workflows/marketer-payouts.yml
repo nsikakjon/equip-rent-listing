@@ -1,0 +1,28 @@
+# Weekly marketer commission payouts: Mondays 9:00 AM Lagos time.
+# Needs two repository secrets: PRIMEMACH_APP_URL (e.g. https://app.primemach.ng) and CRON_SECRET (same value as the app's env).
+# The app only sends money when its MARKETER_PAYOUTS_AUTO env is "on"; otherwise this run just reports what it would pay.
+name: Marketer payouts
+
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the payout run
+        env:
+          APP_URL: ${{ secrets.PRIMEMACH_APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "PRIMEMACH_APP_URL or CRON_SECRET secret not set; skipping."
+            exit 0
+          fi
+          curl --fail-with-body -sS -X POST "${APP_URL%/}/api/cron/marketer-payouts" \
+            -H "Authorization: Bearer $CRON_SECRET" | tee result.json

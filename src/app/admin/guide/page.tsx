@@ -12,6 +12,7 @@ import {
   UNIT_LABEL,
 } from "@/lib/growth";
 import { DELIVERY_ESTIMATE, deliveryPrice, FEES, formatNaira, quote } from "@/lib/pricing";
+import { minimumPayoutKobo } from "@/lib/marketer-payouts";
 import { REF_COOKIE_MAX_AGE } from "@/lib/referral";
 import type { BookingStatus } from "@/lib/types";
 import { PageHead } from "../ui";
@@ -319,7 +320,19 @@ export default async function AdminGuide() {
               </li>
               <li>
                 <strong>Commission:</strong> a rate per marketer (default 3%) of the rental value of paid bookings they are credited with.
-                The admin shows what each has earned; pay it by hand for now.
+                It becomes payable once the equipment is back (status Returned), so a cancelled hire never costs a commission.
+              </li>
+              <li>
+                <strong>Automatic payouts:</strong> every Monday at 9 AM Lagos time, each active marketer with at least{" "}
+                {formatNaira(minimumPayoutKobo())} ready and a verified bank account gets one Paystack transfer covering all their ready
+                bookings, and a WhatsApp message. Smaller balances roll over. The run only sends money when{" "}
+                <Code>MARKETER_PAYOUTS_AUTO</Code> is <Code>on</Code>; Admin → Marketers also has <em>Pay now</em> per marketer.
+                A failed or reversed transfer frees its bookings and is retried next run.
+              </li>
+              <li>
+                <strong>Their own page:</strong> <Code>app.primemach.ng/m/&lt;secret&gt;</Code> shows a marketer what they&apos;ve
+                been paid, what&apos;s in the next payout, what&apos;s still on hire, their bookings (renter first names only), machines
+                they brought in and their links. Make or replace the link in Admin → Marketers and send it on WhatsApp.
               </li>
             </ul>
             <p>If a code is used but nobody set it up, Admin → Marketers flags it in red so you can add the person.</p>
@@ -347,7 +360,8 @@ export default async function AdminGuide() {
             </AdminTab>
             <AdminTab href="/admin/marketers" name="Marketers">
               Add or edit a marketer: code, name, phone, area, commission rate and bank account. Each row shows their two links,
-              listings, paid bookings and commission earned.
+              listings, paid bookings, commission (paid, ready, still on hire), a <em>Pay now</em> button, and their private page
+              link. Below is every payout sent, with its Paystack status.
             </AdminTab>
             <AdminTab href="/admin/owners" name="Owners">
               Every owner with their plan and Gold status, listings, money paid out and held, and payout bank account. Save a bank
@@ -412,11 +426,16 @@ export default async function AdminGuide() {
               <Row c={[<Code key="k">NEXT_PUBLIC_WHATSAPP_NUMBER</Code>, "The number behind the \"Book on WhatsApp\" button."]} />
               <Row c={[<Code key="k">OPS_WHATSAPP_NUMBER</Code>, "Where ops alerts go."]} />
               <Row c={[<Code key="k">PAYSTACK_SECRET_KEY</Code>, "Turns on card payments and owner transfers. Transfers must be enabled on the Paystack account, with transfer OTP off for one-click payouts."]} />
+              <Row c={[<Code key="k">MARKETER_PAYOUTS_AUTO</Code>, "Set to on to let the weekly run send marketer commission. Off, the run only reports what it would pay."]} />
+              <Row c={[<Code key="k">CRON_SECRET</Code>, "Long random password the weekly payout run sends. Also saved as a GitHub repository secret, with PRIMEMACH_APP_URL."]} />
+              <Row c={[<Code key="k">MARKETER_PAYOUT_MIN_NAIRA</Code>, "Smallest weekly transfer to a marketer, default 2000. Smaller balances roll over."]} />
               <Row c={[<Code key="k">ADMIN_PASSWORD</Code>, "The admin password, 8 characters or more. The admin is off until it is set."]} />
               <Row c={[<Code key="k">WHATSAPP_INBOX_URL</Code>, "Where the WhatsApp inbox button goes (the yarnoga back office)."]} />
             </GuideTable>
             <p>
-              Webhooks to set: Meta (WhatsApp) to <Code>/api/whatsapp/webhook</Code>, Paystack to <Code>/api/paystack/webhook</Code>.
+              Webhooks to set: Meta (WhatsApp) to <Code>/api/whatsapp/webhook</Code>, Paystack to <Code>/api/paystack/webhook</Code>
+              (it also confirms marketer transfers). The weekly payout run is a GitHub Action that calls{" "}
+              <Code>/api/cron/marketer-payouts</Code>.
               Category names and commission rates are in the database (<Code>equip_categories</Code>); everything else is in the code.
             </p>
           </Section>

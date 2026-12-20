@@ -1,4 +1,4 @@
-import type { Booking, Category, Listing, ListingFilter, Marketer, Owner, Promotion } from "../types";
+import type { Booking, Category, Listing, ListingFilter, Marketer, MarketerPayout, Owner, Promotion } from "../types";
 import type { Store } from "./types";
 import { DEMO_CATEGORIES, DEMO_LISTINGS, DEMO_MARKETERS, DEMO_OWNERS, demoPromotions } from "./demo-data";
 
@@ -13,6 +13,7 @@ export function createMemoryStore(): Store {
   const marketers: Marketer[] = structuredClone(DEMO_MARKETERS);
   const bookings: Booking[] = [];
   const promotions: Promotion[] = demoPromotions();
+  const marketerPayouts: MarketerPayout[] = [];
   const sessions = new Map<string, Record<string, unknown>>();
   let nextListingId = Math.max(0, ...listings.map((l) => l.id)) + 1;
 
@@ -157,6 +158,48 @@ export function createMemoryStore(): Store {
       const created: Marketer = { ...m, created_at: m.created_at ?? new Date().toISOString() };
       marketers.push(created);
       return created;
+    },
+    async getMarketerByToken(token) {
+      return (token && marketers.find((m) => m.portal_token === token)) || null;
+    },
+    async listMarketerPayouts(filter = {}) {
+      return marketerPayouts
+        .filter((p) => !filter.code || p.marketer_code === filter.code)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+    async getMarketerPayout(reference) {
+      return marketerPayouts.find((p) => p.reference === reference) ?? null;
+    },
+    async createMarketerPayout(p) {
+      if (marketerPayouts.some((x) => x.reference === p.reference)) throw new Error(`Payout ${p.reference} already exists`);
+      const row: MarketerPayout = { settled_at: null, ...p, created_at: new Date().toISOString() };
+      marketerPayouts.push(row);
+      return row;
+    },
+    async updateMarketerPayout(reference, patch) {
+      const p = marketerPayouts.find((x) => x.reference === reference);
+      if (!p) return null;
+      Object.assign(p, patch);
+      return p;
+    },
+    async claimMarketerCommission(claims, payoutRef) {
+      const claimed: string[] = [];
+      for (const c of claims) {
+        const b = bookings.find((x) => x.reference === c.reference);
+        if (!b || b.marketer_payout_ref) continue;
+        b.marketer_payout_ref = payoutRef;
+        b.marketer_commission_kobo = c.commissionKobo;
+        claimed.push(c.reference);
+      }
+      return claimed;
+    },
+    async releaseMarketerCommission(payoutRef) {
+      for (const b of bookings) {
+        if (b.marketer_payout_ref === payoutRef) {
+          b.marketer_payout_ref = null;
+          b.marketer_commission_kobo = null;
+        }
+      }
     },
     async getOwnerByPhone(phone) {
       return owners.find((o) => o.phone === phone) ?? null;
