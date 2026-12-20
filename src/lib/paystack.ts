@@ -172,7 +172,8 @@ export async function createTransferRecipient(name: string, accountNumber: strin
 
 export interface TransferResult {
   reference: string;
-  status: string; // "success", "pending" or "otp"
+  status: string; // "success", "pending", "otp", "failed" or "reversed"
+  transferCode?: string;
 }
 
 /** Sends money from the Paystack balance. The reference makes retries safe: Paystack rejects a reused one. */
@@ -182,9 +183,28 @@ export async function initiateTransfer(
   reference: string,
   reason: string,
 ): Promise<TransferResult> {
-  const d = await paystackCall<{ reference: string; status: string }>("/transfer", {
+  const d = await paystackCall<{ reference: string; status: string; transfer_code?: string }>("/transfer", {
     method: "POST",
     body: JSON.stringify({ source: "balance", amount: amountKobo, recipient: recipientCode, reference, reason, currency: "NGN" }),
   });
-  return { reference: d.reference, status: d.status };
+  return { reference: d.reference, status: d.status, transferCode: d.transfer_code };
+}
+
+/**
+ * Looks a transfer up by our reference. Returns null when Paystack has no such transfer,
+ * which tells a lost request ("did it go?") apart from one that went through.
+ */
+export async function verifyTransfer(reference: string): Promise<TransferResult | null> {
+  const res = await fetch(`${API}/transfer/verify/${encodeURIComponent(reference)}`, {
+    headers: { Authorization: `Bearer ${secretKey().trim()}` },
+    cache: "no-store",
+  });
+  if (res.status === 404 || res.status === 400) return null;
+  const body = (await res.json().catch(() => ({}))) as {
+    status?: boolean;
+    message?: string;
+    data?: { reference: string; status: string; transfer_code?: string };
+  };
+  if (!res.ok || !body.status || !body.data) throw new Error(`Paystack: ${body.message ?? res.statusText}`);
+  return { reference: body.data.reference, status: body.data.status, transferCode: body.data.transfer_code };
 }

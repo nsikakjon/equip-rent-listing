@@ -51,7 +51,26 @@ export interface Marketer extends PayoutDetails {
   /** Share of the rental value earned on each paid booking they're credited with. */
   commission_rate: number;
   active: boolean;
+  /** Secret part of the marketer's own stats page link (/m/<token>). */
+  portal_token?: string | null;
   created_at: string;
+}
+
+export type MarketerPayoutStatus = "processing" | "otp" | "success" | "failed" | "reversed";
+
+/** One Paystack transfer to a marketer, covering one or more bookings' commission. */
+export interface MarketerPayout {
+  reference: string;
+  marketer_code: string;
+  amount_kobo: number;
+  booking_refs: string[];
+  status: MarketerPayoutStatus;
+  /** "auto" (the weekly run) or "admin" (Pay now in the admin). */
+  trigger: "auto" | "admin";
+  transfer_code: string | null;
+  failure_reason: string | null;
+  created_at: string;
+  settled_at: string | null;
 }
 
 export interface Owner extends PayoutDetails {
@@ -181,6 +200,10 @@ export interface Booking {
   payout_at?: string | null;
   /** Fee kept for paying the owner early (instant payout), in kobo. */
   payout_fee_kobo?: number;
+  /** Marketer commission locked in when it was paid out (rate can change later). */
+  marketer_commission_kobo?: number | null;
+  /** The marketer payout (MarketerPayout.reference) that paid this booking's commission. */
+  marketer_payout_ref?: string | null;
   /** What haulage costs us; delivery_kobo is that plus our margin. */
   delivery_cost_kobo?: number | null;
   created_at: string;
@@ -220,4 +243,6 @@ export type NewBookingInput = Omit<
   | "payout_at"
   | "payout_fee_kobo"
   | "delivery_cost_kobo"
+  | "marketer_commission_kobo"
+  | "marketer_payout_ref"
 >;

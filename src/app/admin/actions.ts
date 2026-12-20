@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { checkPassword, endSession, requireAdmin, startSession } from "@/lib/admin/auth";
 import { normalizePhone, quoteDelivery } from "@/lib/bookings";
 import { instantPayoutFee, newPortalToken, newPromotionReference, PRODUCTS } from "@/lib/growth";
-import { notifyPromotion } from "@/lib/notify";
+import { runMarketerPayouts } from "@/lib/marketer-payouts";
+import { notifyMarketerPaid, notifyPayoutRun, notifyPromotion } from "@/lib/notify";
 import { formatNaira, parseNairaToKobo } from "@/lib/pricing";
 import { goLive } from "@/lib/promotions";
 import {
@@ -207,6 +208,37 @@ export async function saveMarketer(fd: FormData): Promise<void> {
     active: fd.get("active") === "on",
   });
   back(fd, { ok: `${existing ? "Updated" : "Added"} ${name} (${code}).` });
+}
+
+// ---------- Marketer payouts and marketer pages ----------
+
+/** Sends ready commission now: one marketer ("code"), or everyone over the minimum. */
+export async function payMarketersNow(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const only = normalizeMarketerCode(str(fd, "code")) ?? undefined;
+  const r = await runMarketerPayouts(getStore(), { trigger: "admin", only, onPaid: notifyMarketerPaid });
+  await notifyPayoutRun(r);
+  const naira = (k: number) => formatNaira(k);
+  const parts = [
+    ...r.sent.map((s) => `${s.code}: ${naira(s.amountKobo)} for ${s.bookings} booking${s.bookings === 1 ? "" : "s"} (${s.status}${s.note ? `, ${s.note}` : ""})`),
+    ...r.skipped.map((s) => `${s.code} not paid: ${s.reason}`),
+  ];
+  if (r.errors.length) back(fd, { err: [...r.errors, ...parts].join(" · ") });
+  back(fd, { ok: parts.length ? parts.join(" · ") : "Nothing ready to pay. Commission becomes payable once the equipment is returned." });
+}
+
+/** Creates (or replaces) the secret link to a marketer's own stats page. */
+export async function makeMarketerLink(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const store = getStore();
+  const m = await store.getMarketer(normalizeMarketerCode(str(fd, "code")) ?? "");
+  if (!m) back(fd, { err: "Marketer not found." });
+  try {
+    await store.upsertMarketer({ ...m, portal_token: newPortalToken() });
+  } catch (err) {
+    back(fd, { err: `Couldn't save the link (${(err as Error).message}). Has the marketer payouts migration been applied?` });
+  }
+  back(fd, { ok: `New page link for ${m.name}. ${m.portal_token ? "The old link no longer works. " : ""}Send it to them on WhatsApp.` });
 }
 
 // ---------- Growth: paid owner products ----------

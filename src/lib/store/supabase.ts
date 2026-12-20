@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Booking, Category, FinanceLead, Listing, Marketer, Owner, Promotion } from "../types";
+import type { Booking, Category, FinanceLead, Listing, Marketer, MarketerPayout, Owner, Promotion } from "../types";
 import type { Store } from "./types";
 
 // Postgres bigint comes back as number for values below 2^53, which covers any naira amount.
@@ -151,6 +151,57 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Store 
     },
     async upsertMarketer(m) {
       return must(await db.from("equip_marketers").upsert(m).select().single()) as Marketer;
+    },
+    async getMarketerByToken(token) {
+      if (!token) return null;
+      const res = await db.from("equip_marketers").select("*").eq("portal_token", token).maybeSingle();
+      if (missingSchema(res.error)) return null;
+      return must(res) as Marketer | null;
+    },
+    async listMarketerPayouts(filter = {}) {
+      let q = db.from("equip_marketer_payouts").select("*");
+      if (filter.code) q = q.eq("marketer_code", filter.code);
+      const res = await q.order("created_at", { ascending: false }).limit(2000);
+      if (missingSchema(res.error)) return [];
+      return must(res) as MarketerPayout[];
+    },
+    async getMarketerPayout(reference) {
+      const res = await db.from("equip_marketer_payouts").select("*").eq("reference", reference).maybeSingle();
+      if (missingSchema(res.error)) return null;
+      return must(res) as MarketerPayout | null;
+    },
+    async createMarketerPayout(p) {
+      return must(await db.from("equip_marketer_payouts").insert(p).select().single()) as MarketerPayout;
+    },
+    async updateMarketerPayout(reference, patch) {
+      return must(
+        await db.from("equip_marketer_payouts").update(patch).eq("reference", reference).select().maybeSingle(),
+      ) as MarketerPayout | null;
+    },
+    async claimMarketerCommission(claims, payoutRef) {
+      const claimed: string[] = [];
+      for (const c of claims) {
+        // "is null" in the filter makes the claim atomic per booking: a second run gets no row back.
+        const rows = must(
+          await db
+            .from("equip_bookings")
+            .update({ marketer_payout_ref: payoutRef, marketer_commission_kobo: c.commissionKobo })
+            .eq("reference", c.reference)
+            .is("marketer_payout_ref", null)
+            .select("reference"),
+        ) as { reference: string }[];
+        if (rows.length) claimed.push(c.reference);
+      }
+      return claimed;
+    },
+    async releaseMarketerCommission(payoutRef) {
+      must(
+        await db
+          .from("equip_bookings")
+          .update({ marketer_payout_ref: null, marketer_commission_kobo: null })
+          .eq("marketer_payout_ref", payoutRef)
+          .select("reference"),
+      );
     },
     async getOwnerByPhone(phone) {
       return must(await db.from("equip_owners").select("*").eq("phone", phone).maybeSingle()) as Owner | null;
