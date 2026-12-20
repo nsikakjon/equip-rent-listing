@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SpotPlaceholder } from "@/components/AdSlot";
 import { ListingCard } from "@/components/ListingCard";
 import { listingPerks, ownerPerks, rankListings } from "@/lib/growth";
 import { loadPerks } from "@/lib/perks-server";
@@ -62,6 +63,12 @@ export default async function Browse({ searchParams }: PageProps<"/equipment">) 
           {filter.area ? ` in ${filter.area}` : " across Lagos"}
           {filter.q ? ` matching "${filter.q}"` : ""}
         </p>
+        {filter.category && !listings.some((r) => r.tag === "Top pick") && (
+          <SpotPlaceholder kind="category_top" label={`Pin your machine to the top of ${heading}`} />
+        )}
+        {!filter.category && (filter.q || filter.area) && !listings.some((r) => r.tag === "Sponsored") && (
+          <SpotPlaceholder kind="sponsored" label={`Show first when renters search "${[filter.q, filter.area].filter(Boolean).join(" ")}"`} />
+        )}
         {listings.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {listings.map(({ listing: l, tag }) => (

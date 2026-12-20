@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FeaturedPlaceholder } from "@/components/AdSlot";
 import { ListingCard } from "@/components/ListingCard";
 import { listingPerks, ownerDisplayName, ownerPerks } from "@/lib/growth";
 import { loadPerks } from "@/lib/perks-server";
@@ -29,24 +30,21 @@ export default async function Featured() {
       <h1 className="text-3xl md:text-4xl">Featured machines</h1>
       <p className="mt-2 max-w-2xl text-muted">Hand-picked equipment from Lagos yards, ready to book.</p>
 
-      {featured.length ? (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((l) => (
-            <ListingCard
-              key={l.id}
-              listing={l}
-              categoryName={catName.get(l.category_slug) ?? ""}
-              tag="Featured"
-              perks={listingPerks(perks, l.id)}
-              gold={ownerPerks(perks, l.owner_id).gold}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="glass-light mt-8 rounded-2xl p-10 text-center text-muted">
-          No featured machines this week. <Link href="/equipment" className="underline">Browse everything</Link>.
-        </div>
-      )}
+      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {featured.map((l) => (
+          <ListingCard
+            key={l.id}
+            listing={l}
+            categoryName={catName.get(l.category_slug) ?? ""}
+            tag="Featured"
+            perks={listingPerks(perks, l.id)}
+            gold={ownerPerks(perks, l.owner_id).gold}
+          />
+        ))}
+        {Array.from({ length: Math.max(0, 4 - featured.length) }, (_, i) => (
+          <FeaturedPlaceholder key={`slot${i}`} />
+        ))}
+      </div>
 
       {yards.length > 0 && (
         <section className="mt-16">

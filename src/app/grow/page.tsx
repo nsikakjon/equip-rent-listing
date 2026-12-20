@@ -54,7 +54,7 @@ export default function Grow() {
       </div>
 
       {GROUPS.map((g) => (
-        <section key={g.key} className="mt-14">
+        <section key={g.key} id={g.key} className="mt-14 scroll-mt-28">
           <h2 className="text-2xl">{g.title}</h2>
           <p className="mt-1 text-muted">{g.intro}</p>
           <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
