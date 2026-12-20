@@ -54,6 +54,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/list" className="opacity-70 transition hover:opacity-100">
                 List equipment
               </Link>
+              <Link href="/account" className="opacity-70 transition hover:opacity-100">
+                Log in
+              </Link>
               {wa ? (
                 <a href={wa} className="btn hidden px-5 py-2.5 sm:inline-flex" target="_blank" rel="noreferrer">
                   Book on WhatsApp

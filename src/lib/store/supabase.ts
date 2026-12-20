@@ -14,6 +14,12 @@ function missingSchema(error: { message: string; code?: string } | null): boolea
   return ["42P01", "42703", "PGRST204", "PGRST205"].includes(error.code ?? "") || /does not exist|schema cache/i.test(error.message);
 }
 
+/** Public Supabase Storage bucket for owner photos (created by the logins-and-photos migration). */
+export const PHOTO_BUCKET = "equip-photos";
+
+/** Escapes LIKE wildcards so an email is matched literally (case-insensitively). */
+const likeLiteral = (v: string) => v.replace(/[\\%_]/g, (c) => `\\${c}`);
+
 /** Server-side store using the service role key. Never import this from client components. */
 export function createSupabaseStore(url: string, serviceRoleKey: string): Store {
   const db: SupabaseClient = createClient(url, serviceRoleKey, {
@@ -236,6 +242,27 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Store 
       return must(
         await db.from("equip_promotions").update(patch).eq("reference", reference).select().maybeSingle(),
       ) as Promotion | null;
+    },
+    async getOwnerByEmail(email) {
+      const res = await db.from("equip_owners").select("*").ilike("email", likeLiteral(email.trim())).order("created_at").limit(1);
+      return (must(res) as Owner[])[0] ?? null;
+    },
+    async listBookingsForRenter(email) {
+      return must(
+        await db.from("equip_bookings").select("*").ilike("renter_email", likeLiteral(email.trim())).order("created_at", { ascending: false }).limit(200),
+      ) as Booking[];
+    },
+    async savePhoto(path, bytes, contentType) {
+      const { error } = await db.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType, upsert: false, cacheControl: "31536000" });
+      if (error) throw new Error(error.message);
+      return db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+    },
+    async deletePhoto(url) {
+      const marker = `/storage/v1/object/public/${PHOTO_BUCKET}/`;
+      const i = url.indexOf(marker);
+      if (i < 0) return;
+      const { error } = await db.storage.from(PHOTO_BUCKET).remove([decodeURIComponent(url.slice(i + marker.length))]);
+      if (error) console.error("Photo delete failed", error.message);
     },
   };
 }

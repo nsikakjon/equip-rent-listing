@@ -65,4 +65,13 @@ export interface Store {
   getPromotion(reference: string): Promise<Promotion | null>;
   createPromotion(input: NewPromotionInput): Promise<Promotion>;
   updatePromotion(reference: string, patch: Partial<Promotion>): Promise<Promotion | null>;
+
+  // ---- Logins (Google) and owner photos ----
+  getOwnerByEmail(email: string): Promise<Owner | null>;
+  /** A renter's bookings, matched by the email they booked with, newest first. */
+  listBookingsForRenter(email: string): Promise<Booking[]>;
+  /** Saves an uploaded photo and returns its public URL. */
+  savePhoto(path: string, bytes: Uint8Array, contentType: string): Promise<string>;
+  /** Removes a photo saved by savePhoto. Missing files are ignored. */
+  deletePhoto(url: string): Promise<void>;
 }

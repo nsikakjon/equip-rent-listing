@@ -129,7 +129,9 @@ export default async function AdminGuide() {
               <Row c={["Website", "primemach.ng", "Everyone", "The marketing site: what we do, featured machines, how it works, owner pitch, FAQ and a support chat. Every Book or List button goes to the app."]} />
               <Row c={["Booking app", "app.primemach.ng", "Renters, owners", "Browse and search equipment, see a live price, book and pay, list equipment, owner products."]} />
               <Row c={["WhatsApp assistant", "Business WhatsApp number", "Renters, owners", "The same browse and book flow by chat, with a payment link at the end."]} />
-              <Row c={["Owner portal", "app.primemach.ng/owner/<secret>", "Each owner", "Their machines, bookings, earnings, calendar, settings, and where they buy paid products. No password: the link is the key."]} />
+              <Row c={["Log in", "app.primemach.ng/login", "Renters, owners", "One login for everyone: Continue with Google. No passwords."]} />
+              <Row c={["Your account", "app.primemach.ng/account", "Renters, owners", "A renter's bookings (matched by the email they booked with), and a button into the owner portal for owners."]} />
+              <Row c={["Owner portal", "app.primemach.ng/owner", "Each owner", "Their machines, photos, bookings, earnings, calendar, settings, and where they buy paid products. Owners log in; the older secret link /owner/<secret> still works."]} />
               <Row c={["Storefronts", "app.primemach.ng/yards/<name>", "Renters", "A public page per owner with all their machines. Comes with Pro, Fleet or Verified Gold."]} />
               <Row c={["Admin", "app.primemach.ng/admin", "PrimeMach team", "Run the business: review listings, move bookings along, pay owners, track marketers, approve owner products."]} />
               <Row c={["WhatsApp inbox", "yarnoga back office", "PrimeMach team", "Where the team reads and answers WhatsApp chats. Linked from the admin menu."]} />
@@ -254,14 +256,20 @@ export default async function AdminGuide() {
           {/* 8 */}
           <Section id="portal" n={8} title="The owner portal">
             <p>
-              Each owner has a private page at <Code>/owner/&lt;secret&gt;</Code>. Create the link in Admin → Owners and send it with the
+              Owners log in at <Code>/owner</Code> with Continue with Google. The Google email must match the email on their owner
+              account: set or fix it in Admin → Owners → Edit (Login email). Someone who logs in with an email that has no owner account
+              is told to message us. Owners without a Google account can keep using their private link.
+            </p>
+            <p>
+              The older private link <Code>/owner/&lt;secret&gt;</Code> still works. Create it in Admin → Owners and send it with the
               &ldquo;Send on WhatsApp&rdquo; button. Anyone with the link can see the page, so if it leaks, click &ldquo;New portal link&rdquo;:
-              the old one stops working at once.
+              the old one stops working at once. Prefer telling owners to log in.
             </p>
             <GuideTable head={["Section", "What the owner sees or does"]}>
               <Row c={["Header", "Their plan (Free, Owner Pro or Fleet) and end date, Gold badge, link to their storefront."]} />
               <Row c={["Numbers", "Machines live, paid bookings, money paid to them and money held until return, and how booked their machines were in the last 30 days."]} />
               <Row c={["Your machines", `Each machine's status and boosts. On Fleet, also booked days, earnings, last hire and an idle alert after ${IDLE_DAYS} days without a hire.`]} />
+              <Row c={["Photos", "Up to 8 photos per machine, uploaded from their phone (shrunk before upload). The first is the cover renters see in search; they can change the cover or remove photos. Photos go live straight away, so check them when you review a listing."]} />
               <Row c={["Booking calendar", "Pro and Fleet: the next 4 weeks per machine, booked days in yellow. To block days, they tell us on WhatsApp."]} />
               <Row c={["Recent bookings", "Last 20 bookings with their payout and status. Renters show by first name only."]} />
               <Row c={["Grow your bookings", "Buy any paid product for a machine or the whole account, then pay with Paystack."]} />
@@ -430,6 +438,8 @@ export default async function AdminGuide() {
               <Row c={[<Code key="k">CRON_SECRET</Code>, "Long random password the weekly payout run sends. Also saved as a GitHub repository secret, with PRIMEMACH_APP_URL."]} />
               <Row c={[<Code key="k">MARKETER_PAYOUT_MIN_NAIRA</Code>, "Smallest weekly transfer to a marketer, default 2000. Smaller balances roll over."]} />
               <Row c={[<Code key="k">ADMIN_PASSWORD</Code>, "The admin password, 8 characters or more. The admin is off until it is set."]} />
+              <Row c={[<Code key="k">GOOGLE_CLIENT_ID</Code>, "With GOOGLE_CLIENT_SECRET, turns on logging in (Continue with Google). Until both are set, the login page says logging in is off. The Google OAuth client needs the redirect address <PUBLIC_SITE_URL>/auth/google/callback."]} />
+              <Row c={[<Code key="k">AUTH_SECRET</Code>, "Optional, 16+ random characters. Signs login cookies; without it a key is derived from the Supabase service key. Changing it logs everyone out."]} />
               <Row c={[<Code key="k">WHATSAPP_INBOX_URL</Code>, "Where the WhatsApp inbox button goes (the yarnoga back office)."]} />
             </GuideTable>
             <p>
