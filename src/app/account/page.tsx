@@ -48,8 +48,8 @@ export default async function AccountPage() {
         </section>
       ) : (
         <p className="mt-6 text-sm text-muted">
-          Own equipment? <Link href="/list" className="underline">List it</Link>
- or, if you already have, ask us on WhatsApp to put this email on your owner account.
+          Own equipment? <Link href="/list" className="underline">List it</Link>{" "}
+          or, if you already have, ask us on WhatsApp to put this email on your owner account.
         </p>
       )}
 
