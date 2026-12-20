@@ -132,20 +132,26 @@ export default async function AdminGuide() {
               <Row c={["Log in", "app.primemach.ng/login", "Renters, owners", "One login for everyone: Continue with Google. No passwords."]} />
               <Row c={["Your account", "app.primemach.ng/account", "Renters, owners", "A renter's bookings (matched by the email they booked with), and a button into the owner portal for owners."]} />
               <Row c={["Owner portal", "app.primemach.ng/owner", "Each owner", "Their machines, photos, bookings, earnings, calendar, settings, and where they buy paid products. Owners log in; the older secret link /owner/<secret> still works."]} />
+              <Row c={["Marketer page", "app.primemach.ng/m/<secret>", "Each field marketer", "Their own numbers: commission paid, what's in the next payout, bookings and machines they brought in, and their links. No password: the link is the key."]} />
               <Row c={["Storefronts", "app.primemach.ng/yards/<name>", "Renters", "A public page per owner with all their machines. Comes with Pro, Fleet or Verified Gold."]} />
               <Row c={["Admin", "app.primemach.ng/admin", "PrimeMach team", "Run the business: review listings, move bookings along, pay owners, track marketers, approve owner products."]} />
               <Row c={["WhatsApp inbox", "yarnoga back office", "PrimeMach team", "Where the team reads and answers WhatsApp chats. Linked from the admin menu."]} />
             </GuideTable>
             <h3>Pages in the booking app</h3>
             <GuideTable head={["Page", "What it shows"]}>
-              <Row c={["/ (home)", "Hero, today's paid banner, featured machines and what is available now."]} />
+              <Row c={["/ (home)", "Hero, today's paid banner (or a \"Your ad can be here\" spot), featured machines and what is available now."]} />
               <Row c={["/equipment", "Browse and search by category, area and words. Paid placements come first (see section 9)."]} />
               <Row c={["/equipment/<id>", "One machine: photos, rate, badges (PrimeMach stock, Verified owner, Gold, Inspected), operator and delivery options, and the booking form with a live price."]} />
+              <Row c={["/login", "Continue with Google, for renters and owners. The header's \"Log in\" link goes here."]} />
+              <Row c={["/account", "After logging in: a renter's bookings, and a way into the owner portal for owners."]} />
+              <Row c={["/owner", "The owner portal for a logged-in owner, matched by their Google email."]} />
+              <Row c={["/owner/<secret>", "The same portal through a private link, for owners who don't log in."]} />
               <Row c={["/bookings/<PM-ref>", "The renter's booking: details, price breakdown, options they can still change, and the Pay button."]} />
               <Row c={["/list", "The free listing form for owners."]} />
               <Row c={["/featured", "All featured machines and yards on PrimeMach."]} />
               <Row c={["/grow", "Public price list of paid owner products."]} />
               <Row c={["/grow/<PMG-ref>", "Checkout and receipt for one owner purchase."]} />
+              <Row c={["/m/<secret>", "A marketer's private page with their commission and bookings."]} />
               <Row c={["/r/<CODE>", "A marketer's referral link. Remembers the code, then opens the listing form or browse."]} />
               <Row c={["/api/health", "Quick check that the app is up."]} />
             </GuideTable>
@@ -165,6 +171,10 @@ export default async function AdminGuide() {
               <li><strong>Pay.</strong> The Pay button opens Paystack checkout. When Paystack confirms, the booking becomes <em>paid</em> and the renter gets a WhatsApp confirmation.</li>
               <li><strong>Delivery</strong>, if asked for, is quoted by the team once haulage is arranged and added to the bill before payment.</li>
             </ol>
+            <p>
+              Renters don&apos;t need an account to book. If they log in with Google (<Code>/login</Code>), <Code>/account</Code> lists
+              their bookings, matched by the email they booked with.
+            </p>
             <p>Phone numbers are stored as <Code>234XXXXXXXXXX</Code>. A renter who books on the web and on WhatsApp with the same number is one renter in the admin.</p>
             <p>If the renter came in through a marketer&apos;s link in the last {Math.round(REF_COOKIE_MAX_AGE / 86400)} days, the booking is credited to that marketer.</p>
           </Section>
@@ -238,6 +248,7 @@ export default async function AdminGuide() {
                 name, phone, business name, category, title, description, area, daily rate, rough machine value, operator rate if they
                 offer one, whether they deliver, and a marketer code if they have one. Listing is free.
               </li>
+              <li><strong>Photos.</strong> After listing, the owner is invited to log in with Google (using the email they gave) and add up to 8 photos in the owner portal. The first photo is the cover.</li>
               <li><strong>Review.</strong> The listing arrives as <em>to review</em> and ops gets a WhatsApp alert. Someone checks the owner and the machine, then clicks <em>Make live</em> in Admin → Listings. Aim for one working day.</li>
               <li><strong>Limit.</strong> Free owners can have {FREE_LISTING_LIMIT} listings that aren&apos;t paused. Owner Pro and Fleet are unlimited.</li>
               <li><strong>Bookings.</strong> We handle the renter, payment and delivery. The owner sees each booking in their portal.</li>
@@ -313,6 +324,17 @@ export default async function AdminGuide() {
               Homepage banners show one at a time and rotate daily if several are booked. Featured machines also appear on the
               website&apos;s Featured section. Prices live in <Code>src/lib/growth.ts</Code>.
             </p>
+            <h3>Empty spots advertise themselves</h3>
+            <p>
+              When a paid spot hasn&apos;t been sold, renters see a dashed yellow &ldquo;Your ad can be here&rdquo; box in its place, with
+              the starting price and a link to the price list (<Code>/grow</Code>). It disappears as soon as an owner buys the spot.
+            </p>
+            <GuideTable head={["Spot", "Where", "Shown when"]}>
+              <Row c={["Homepage banner", "Top of the app's home page", "No banner is live today"]} />
+              <Row c={["Featured spot", "Featured row on the home page, /featured and the website's Featured section", "Fewer than 4 machines are featured; the empty places fill the row up to 4"]} />
+              <Row c={["Top of category", "Above the results on a category page", "No machine is pinned to that category"]} />
+              <Row c={["Sponsored search", "Above search results", "No sponsored machine matches what the renter typed"]} />
+            </GuideTable>
           </Section>
 
           {/* 10 */}
@@ -374,7 +396,7 @@ export default async function AdminGuide() {
             <AdminTab href="/admin/owners" name="Owners">
               Every owner with their plan and Gold status, listings, money paid out and held, and payout bank account. Save a bank
               account once: with Paystack connected, it checks the account name and sets them up for one-click payouts. Tick
-              &ldquo;Verified owner&rdquo; to show the badge. Create, resend or replace their portal link here.
+              &ldquo;Verified owner&rdquo; to show the badge. Set their <em>Login email</em> (the Google account they log in with) so the owner portal finds them. Create, resend or replace their private portal link here.
             </AdminTab>
             <AdminTab href="/admin/renters" name="Renters">
               One profile per phone number across web and WhatsApp: bookings (paid), total spent, channels used, first and last
@@ -401,6 +423,7 @@ export default async function AdminGuide() {
               <Row c={["New listing", "Listing to review, with owner phone and marketer", "Owner sees a thank-you on screen"]} />
               <Row c={["Owner product paid, needs us", "Purchase to action in Admin → Growth", "Owner: payment received, we'll arrange it"]} />
               <Row c={["Owner product live", "Purchase live", "Owner: it's live until <date>"]} />
+              <Row c={["Weekly marketer payout run", "Who was paid, whose balance was held back and why, and any problems", "Each marketer paid: the amount, how many bookings it covers, and a link to their page"]} />
             </GuideTable>
             <Callout>
               WhatsApp only delivers free-form messages within 24 hours of the person last messaging the business number. Renters
@@ -413,13 +436,13 @@ export default async function AdminGuide() {
           <Section id="routine" n={13} title="Daily routine">
             <ol>
               <li><Link href="/admin" className="underline">Overview</Link>: check the numbers and the &ldquo;to review&rdquo; count.</li>
-              <li><Link href="/admin/listings?status=pending" className="underline">Listings to review</Link>: call or WhatsApp the owner, check the machine and price, make it live or leave a note.</li>
+              <li><Link href="/admin/listings?status=pending" className="underline">Listings to review</Link>: call or WhatsApp the owner, check the machine and price, check its photos, make it live or leave a note.</li>
               <li><Link href="/admin/bookings?status=requested" className="underline">Requested bookings</Link>: confirm with the owner, quote delivery, confirm.</li>
               <li><Link href="/admin/bookings?status=paid" className="underline">Paid bookings</Link>: arrange delivery, then mark on hire.</li>
               <li><Link href="/admin/bookings?status=returned" className="underline">Returned bookings</Link>: refund the deposit, pay the owner.</li>
               <li><Link href="/admin/growth?show=approve" className="underline">Growth to approve</Link>: book yard visits, inspections and tracker installs; check banner text.</li>
               <li>WhatsApp inbox: answer anything the assistant couldn&apos;t.</li>
-              <li>End of month: pay marketers their commission by hand from the Marketers tab.</li>
+              <li>Mondays: check the marketer payout alert. Fix anyone held back (usually a missing or unverified bank account) on the Marketers tab, then use <em>Pay now</em> or let next week&apos;s run pick them up.</li>
             </ol>
           </Section>
 
@@ -464,6 +487,9 @@ export default async function AdminGuide() {
               <Term t="Deposit">Refundable money held until the machine is back and inspected.</Term>
               <Term t="Payout">The owner&apos;s share, sent after return (or on hire with instant payout).</Term>
               <Term t="Marketer code">A field marketer&apos;s ID, used in links and on the listing form.</Term>
+              <Term t="Marketer page">A field marketer&apos;s private page at /m/&lt;secret&gt;. Treat it like a password.</Term>
+              <Term t="Ad placeholder">A &ldquo;Your ad can be here&rdquo; box shown in a paid spot nobody has bought yet.</Term>
+              <Term t="Login email">The Google email an owner logs in with. Set in Admin → Owners; it links their login to their machines.</Term>
               <Term t="Portal link">An owner&apos;s private page address. Treat it like a password.</Term>
               <Term t="Storefront">An owner&apos;s public page at /yards/&lt;name&gt;.</Term>
               <Term t="Kobo">The app stores money in kobo (₦1 = 100 kobo) to avoid rounding errors.</Term>
@@ -474,8 +500,7 @@ export default async function AdminGuide() {
           <Section id="not-built" n={16} title="Not built yet">
             <ul>
               <li>Refunding deposits from the admin (do it by hand in Paystack or by transfer).</li>
-              <li>Automatic marketer payouts and a page for marketers to see their own numbers.</li>
-              <li>Owner and renter logins, and photo uploads from owners.</li>
+              <li>Logging in with a WhatsApp code (Google login only for now).</li>
               <li>Flutterwave as a second way to pay.</li>
               <li>Equipment financing and lease-to-own leads (built, then paused in December 2026; ask to bring it back).</li>
               <li>Operator booking fee and corporate credit accounts.</li>
