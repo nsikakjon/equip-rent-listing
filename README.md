@@ -110,7 +110,7 @@ Owners can pay to grow their bookings. Prices and rules are in `src/lib/growth.t
 - **Visibility:** featured listing (homepage, `/featured`, the website's Featured section), top of category, sponsored search, homepage banner.
 - **Trust:** Verified Gold (yearly, after a yard visit) and inspection and certification (12 months).
 - **Plans:** Owner Pro and Fleet: lower commission, unlimited listings (free owners get 3), a storefront at `/yards/<slug>`, a booking calendar, and for Fleet, use and idle alerts per machine.
-- **Services:** GPS tracker, instant payout (2%, min ₦500), financing and lease-to-own leads at `/finance`.
+- **Services:** GPS tracker, instant payout (2%, min ₦500).
 - **Renters:** premium cover (damage and theft, 15%) alongside the 10% damage waiver, and delivery quotes added before payment.
 
 Owners buy in their private portal (`/owner/<token>`). Create the link in Admin → Owners and send it on WhatsApp.

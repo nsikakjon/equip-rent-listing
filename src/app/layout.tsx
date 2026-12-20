@@ -83,7 +83,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <a href={`${WEBSITE_URL}/#owners`} className="hover:text-foreground">For owners</a>
               <a href={`${WEBSITE_URL}/#faq`} className="hover:text-foreground">FAQ</a>
               <Link href="/grow" className="hover:text-foreground">Owner plans</Link>
-              <Link href="/finance" className="hover:text-foreground">Financing</Link>
               <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground">{SUPPORT_EMAIL}</a>
             </nav>
           </div>

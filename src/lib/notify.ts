@@ -1,6 +1,6 @@
 import { formatNaira } from "./pricing";
 import { sendText } from "./whatsapp/client";
-import type { Booking, FinanceLead, Listing, Owner, Promotion } from "./types";
+import type { Booking, Listing, Owner, Promotion } from "./types";
 
 /**
  * Operations alerts go to OPS_WHATSAPP_NUMBER. Note: free-form WhatsApp messages only
@@ -49,6 +49,3 @@ export async function notifyPromotion(p: Promotion, owner: Owner | null) {
   }
 }
 
-export async function notifyFinanceLead(l: FinanceLead) {
-  await toOps(`Finance lead: ${l.name} ${l.phone} wants ${l.kind.replace(/_/g, " ")} for ${l.equipment}${l.amount_kobo ? ` (~${formatNaira(l.amount_kobo)})` : ""}. Admin → Finance.`);
-}

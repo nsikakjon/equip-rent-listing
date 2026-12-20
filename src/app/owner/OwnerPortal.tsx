@@ -257,7 +257,6 @@ export async function OwnerPortal({ owner, token, sp }: { owner: Owner; token: s
             );
           })}
         </div>
-        <p className="mt-4 text-sm"><Link href="/finance" className="underline">Want to add a machine to your fleet? Ask about financing →</Link></p>
       </section>
 
       {/* Settings */}

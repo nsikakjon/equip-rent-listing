@@ -1,4 +1,4 @@
-import type { Booking, Category, FinanceLead, Listing, ListingFilter, LoginCode, Marketer, Owner, Promotion } from "../types";
+import type { Booking, Category, Listing, ListingFilter, LoginCode, Marketer, Owner, Promotion } from "../types";
 import type { Store } from "./types";
 import { DEMO_CATEGORIES, DEMO_LISTINGS, DEMO_MARKETERS, DEMO_OWNERS, demoPromotions } from "./demo-data";
 
@@ -13,7 +13,6 @@ export function createMemoryStore(): Store {
   const marketers: Marketer[] = structuredClone(DEMO_MARKETERS);
   const bookings: Booking[] = [];
   const promotions: Promotion[] = demoPromotions();
-  const leads: FinanceLead[] = [];
   const sessions = new Map<string, Record<string, unknown>>();
   const loginCodes: LoginCode[] = [];
   // Demo photos live in memory as data URLs, so they vanish on restart like everything else here.
@@ -199,28 +198,6 @@ export function createMemoryStore(): Store {
       if (!p) return null;
       Object.assign(p, patch);
       return p;
-    },
-    async createFinanceLead(input) {
-      const lead: FinanceLead = {
-        ...input,
-        id: crypto.randomUUID(),
-        status: "new",
-        partner: null,
-        referral_fee_kobo: null,
-        note: null,
-        created_at: new Date().toISOString(),
-      };
-      leads.push(lead);
-      return lead;
-    },
-    async listFinanceLeads() {
-      return [...leads].reverse();
-    },
-    async updateFinanceLead(id, patch) {
-      const l = leads.find((x) => x.id === id);
-      if (!l) return null;
-      Object.assign(l, patch);
-      return l;
     },
     async getOwnerByEmail(email) {
       const e = email.trim().toLowerCase();
