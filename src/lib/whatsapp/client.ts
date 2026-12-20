@@ -6,12 +6,8 @@ export function whatsappConfigured(): boolean {
   return Boolean(process.env.WHATSAPP_ACCESS_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID);
 }
 
-/** Sends a plain text message through the WhatsApp Cloud API. */
-export async function sendText(to: string, body: string): Promise<void> {
-  if (!whatsappConfigured()) {
-    console.info(`[whatsapp:dry-run] to ${to}:\n${body}`);
-    return;
-  }
+/** Posts one message to the Cloud API. Returns false (and logs) if it wasn't accepted. */
+async function post(to: string, message: Record<string, unknown>): Promise<boolean> {
   let res: Response;
   try {
     res = await fetch(
@@ -22,20 +18,24 @@ export async function sendText(to: string, body: string): Promise<void> {
           Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN?.trim()}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          recipient_type: "individual",
-          to,
-          type: "text",
-          text: { preview_url: true, body },
-        }),
+        body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, ...message }),
       },
     );
   } catch (err) {
     console.error("WhatsApp send failed (network)", err);
-    return;
+    return false;
   }
   if (!res.ok) console.error(`WhatsApp send failed (${res.status}): ${await res.text().catch(() => "")}`);
+  return res.ok;
+}
+
+/** Sends a plain text message through the WhatsApp Cloud API. */
+export async function sendText(to: string, body: string): Promise<boolean> {
+  if (!whatsappConfigured()) {
+    console.info(`[whatsapp:dry-run] to ${to}:\n${body}`);
+    return true;
+  }
+  return post(to, { type: "text", text: { preview_url: true, body } });
 }
 
 /** Meta signs webhook POSTs with HMAC-SHA256 of the raw body using the app secret. */

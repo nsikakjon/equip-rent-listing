@@ -47,6 +47,7 @@ export async function handleMessage(msg: BotMessage, ctx: BotContext): Promise<s
 
   if (lower === "status") return [await statusReply(store, msg.from)];
 
+
   if (/^(list|owner|list my equipment)$/.test(lower)) {
     return [
       `To list your equipment, fill this short form: ${ctx.siteUrl}/list\n\nWe review every listing before it goes live. Owners are paid after the equipment is returned and inspected.`,

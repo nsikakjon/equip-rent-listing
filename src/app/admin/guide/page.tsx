@@ -129,7 +129,9 @@ export default async function AdminGuide() {
               <Row c={["Website", "primemach.ng", "Everyone", "The marketing site: what we do, featured machines, how it works, owner pitch, FAQ and a support chat. Every Book or List button goes to the app."]} />
               <Row c={["Booking app", "app.primemach.ng", "Renters, owners", "Browse and search equipment, see a live price, book and pay, list equipment, owner products."]} />
               <Row c={["WhatsApp assistant", "Business WhatsApp number", "Renters, owners", "The same browse and book flow by chat, with a payment link at the end."]} />
-              <Row c={["Owner portal", "app.primemach.ng/owner/<secret>", "Each owner", "Their machines, bookings, earnings, calendar, settings, and where they buy paid products. No password: the link is the key."]} />
+              <Row c={["Log in", "app.primemach.ng/login", "Renters, owners", "One login for everyone: Continue with Google. No passwords."]} />
+              <Row c={["Your account", "app.primemach.ng/account", "Renters, owners", "A renter's bookings (matched by the email they booked with), and a button into the owner portal for owners."]} />
+              <Row c={["Owner portal", "app.primemach.ng/owner", "Each owner", "Their machines, photos, bookings, earnings, calendar, settings, and where they buy paid products. Owners log in; the older secret link /owner/<secret> still works."]} />
               <Row c={["Marketer page", "app.primemach.ng/m/<secret>", "Each field marketer", "Their own numbers: commission paid, what's in the next payout, bookings and machines they brought in, and their links. No password: the link is the key."]} />
               <Row c={["Storefronts", "app.primemach.ng/yards/<name>", "Renters", "A public page per owner with all their machines. Comes with Pro, Fleet or Verified Gold."]} />
               <Row c={["Admin", "app.primemach.ng/admin", "PrimeMach team", "Run the business: review listings, move bookings along, pay owners, track marketers, approve owner products."]} />
@@ -140,6 +142,10 @@ export default async function AdminGuide() {
               <Row c={["/ (home)", "Hero, today's paid banner (or a \"Your ad can be here\" spot), featured machines and what is available now."]} />
               <Row c={["/equipment", "Browse and search by category, area and words. Paid placements come first (see section 9)."]} />
               <Row c={["/equipment/<id>", "One machine: photos, rate, badges (PrimeMach stock, Verified owner, Gold, Inspected), operator and delivery options, and the booking form with a live price."]} />
+              <Row c={["/login", "Continue with Google, for renters and owners. The header's \"Log in\" link goes here."]} />
+              <Row c={["/account", "After logging in: a renter's bookings, and a way into the owner portal for owners."]} />
+              <Row c={["/owner", "The owner portal for a logged-in owner, matched by their Google email."]} />
+              <Row c={["/owner/<secret>", "The same portal through a private link, for owners who don't log in."]} />
               <Row c={["/bookings/<PM-ref>", "The renter's booking: details, price breakdown, options they can still change, and the Pay button."]} />
               <Row c={["/list", "The free listing form for owners."]} />
               <Row c={["/featured", "All featured machines and yards on PrimeMach."]} />
@@ -165,6 +171,10 @@ export default async function AdminGuide() {
               <li><strong>Pay.</strong> The Pay button opens Paystack checkout. When Paystack confirms, the booking becomes <em>paid</em> and the renter gets a WhatsApp confirmation.</li>
               <li><strong>Delivery</strong>, if asked for, is quoted by the team once haulage is arranged and added to the bill before payment.</li>
             </ol>
+            <p>
+              Renters don&apos;t need an account to book. If they log in with Google (<Code>/login</Code>), <Code>/account</Code> lists
+              their bookings, matched by the email they booked with.
+            </p>
             <p>Phone numbers are stored as <Code>234XXXXXXXXXX</Code>. A renter who books on the web and on WhatsApp with the same number is one renter in the admin.</p>
             <p>If the renter came in through a marketer&apos;s link in the last {Math.round(REF_COOKIE_MAX_AGE / 86400)} days, the booking is credited to that marketer.</p>
           </Section>
@@ -238,6 +248,7 @@ export default async function AdminGuide() {
                 name, phone, business name, category, title, description, area, daily rate, rough machine value, operator rate if they
                 offer one, whether they deliver, and a marketer code if they have one. Listing is free.
               </li>
+              <li><strong>Photos.</strong> After listing, the owner is invited to log in with Google (using the email they gave) and add up to 8 photos in the owner portal. The first photo is the cover.</li>
               <li><strong>Review.</strong> The listing arrives as <em>to review</em> and ops gets a WhatsApp alert. Someone checks the owner and the machine, then clicks <em>Make live</em> in Admin → Listings. Aim for one working day.</li>
               <li><strong>Limit.</strong> Free owners can have {FREE_LISTING_LIMIT} listings that aren&apos;t paused. Owner Pro and Fleet are unlimited.</li>
               <li><strong>Bookings.</strong> We handle the renter, payment and delivery. The owner sees each booking in their portal.</li>
@@ -256,14 +267,20 @@ export default async function AdminGuide() {
           {/* 8 */}
           <Section id="portal" n={8} title="The owner portal">
             <p>
-              Each owner has a private page at <Code>/owner/&lt;secret&gt;</Code>. Create the link in Admin → Owners and send it with the
+              Owners log in at <Code>/owner</Code> with Continue with Google. The Google email must match the email on their owner
+              account: set or fix it in Admin → Owners → Edit (Login email). Someone who logs in with an email that has no owner account
+              is told to message us. Owners without a Google account can keep using their private link.
+            </p>
+            <p>
+              The older private link <Code>/owner/&lt;secret&gt;</Code> still works. Create it in Admin → Owners and send it with the
               &ldquo;Send on WhatsApp&rdquo; button. Anyone with the link can see the page, so if it leaks, click &ldquo;New portal link&rdquo;:
-              the old one stops working at once.
+              the old one stops working at once. Prefer telling owners to log in.
             </p>
             <GuideTable head={["Section", "What the owner sees or does"]}>
               <Row c={["Header", "Their plan (Free, Owner Pro or Fleet) and end date, Gold badge, link to their storefront."]} />
               <Row c={["Numbers", "Machines live, paid bookings, money paid to them and money held until return, and how booked their machines were in the last 30 days."]} />
               <Row c={["Your machines", `Each machine's status and boosts. On Fleet, also booked days, earnings, last hire and an idle alert after ${IDLE_DAYS} days without a hire.`]} />
+              <Row c={["Photos", "Up to 8 photos per machine, uploaded from their phone (shrunk before upload). The first is the cover renters see in search; they can change the cover or remove photos. Photos go live straight away, so check them when you review a listing."]} />
               <Row c={["Booking calendar", "Pro and Fleet: the next 4 weeks per machine, booked days in yellow. To block days, they tell us on WhatsApp."]} />
               <Row c={["Recent bookings", "Last 20 bookings with their payout and status. Renters show by first name only."]} />
               <Row c={["Grow your bookings", "Buy any paid product for a machine or the whole account, then pay with Paystack."]} />
@@ -379,7 +396,7 @@ export default async function AdminGuide() {
             <AdminTab href="/admin/owners" name="Owners">
               Every owner with their plan and Gold status, listings, money paid out and held, and payout bank account. Save a bank
               account once: with Paystack connected, it checks the account name and sets them up for one-click payouts. Tick
-              &ldquo;Verified owner&rdquo; to show the badge. Create, resend or replace their portal link here.
+              &ldquo;Verified owner&rdquo; to show the badge. Set their <em>Login email</em> (the Google account they log in with) so the owner portal finds them. Create, resend or replace their private portal link here.
             </AdminTab>
             <AdminTab href="/admin/renters" name="Renters">
               One profile per phone number across web and WhatsApp: bookings (paid), total spent, channels used, first and last
@@ -419,7 +436,7 @@ export default async function AdminGuide() {
           <Section id="routine" n={13} title="Daily routine">
             <ol>
               <li><Link href="/admin" className="underline">Overview</Link>: check the numbers and the &ldquo;to review&rdquo; count.</li>
-              <li><Link href="/admin/listings?status=pending" className="underline">Listings to review</Link>: call or WhatsApp the owner, check the machine and price, make it live or leave a note.</li>
+              <li><Link href="/admin/listings?status=pending" className="underline">Listings to review</Link>: call or WhatsApp the owner, check the machine and price, check its photos, make it live or leave a note.</li>
               <li><Link href="/admin/bookings?status=requested" className="underline">Requested bookings</Link>: confirm with the owner, quote delivery, confirm.</li>
               <li><Link href="/admin/bookings?status=paid" className="underline">Paid bookings</Link>: arrange delivery, then mark on hire.</li>
               <li><Link href="/admin/bookings?status=returned" className="underline">Returned bookings</Link>: refund the deposit, pay the owner.</li>
@@ -444,6 +461,8 @@ export default async function AdminGuide() {
               <Row c={[<Code key="k">CRON_SECRET</Code>, "Long random password the weekly payout run sends. Also saved as a GitHub repository secret, with PRIMEMACH_APP_URL."]} />
               <Row c={[<Code key="k">MARKETER_PAYOUT_MIN_NAIRA</Code>, "Smallest weekly transfer to a marketer, default 2000. Smaller balances roll over."]} />
               <Row c={[<Code key="k">ADMIN_PASSWORD</Code>, "The admin password, 8 characters or more. The admin is off until it is set."]} />
+              <Row c={[<Code key="k">GOOGLE_CLIENT_ID</Code>, "With GOOGLE_CLIENT_SECRET, turns on logging in (Continue with Google). Until both are set, the login page says logging in is off. The Google OAuth client needs the redirect address <PUBLIC_SITE_URL>/auth/google/callback."]} />
+              <Row c={[<Code key="k">AUTH_SECRET</Code>, "Optional, 16+ random characters. Signs login cookies; without it a key is derived from the Supabase service key. Changing it logs everyone out."]} />
               <Row c={[<Code key="k">WHATSAPP_INBOX_URL</Code>, "Where the WhatsApp inbox button goes (the yarnoga back office)."]} />
             </GuideTable>
             <p>
@@ -470,6 +489,7 @@ export default async function AdminGuide() {
               <Term t="Marketer code">A field marketer&apos;s ID, used in links and on the listing form.</Term>
               <Term t="Marketer page">A field marketer&apos;s private page at /m/&lt;secret&gt;. Treat it like a password.</Term>
               <Term t="Ad placeholder">A &ldquo;Your ad can be here&rdquo; box shown in a paid spot nobody has bought yet.</Term>
+              <Term t="Login email">The Google email an owner logs in with. Set in Admin → Owners; it links their login to their machines.</Term>
               <Term t="Portal link">An owner&apos;s private page address. Treat it like a password.</Term>
               <Term t="Storefront">An owner&apos;s public page at /yards/&lt;name&gt;.</Term>
               <Term t="Kobo">The app stores money in kobo (₦1 = 100 kobo) to avoid rounding errors.</Term>
@@ -480,7 +500,7 @@ export default async function AdminGuide() {
           <Section id="not-built" n={16} title="Not built yet">
             <ul>
               <li>Refunding deposits from the admin (do it by hand in Paystack or by transfer).</li>
-              <li>Owner and renter logins, and photo uploads from owners.</li>
+              <li>Logging in with a WhatsApp code (Google login only for now).</li>
               <li>Flutterwave as a second way to pay.</li>
               <li>Equipment financing and lease-to-own leads (built, then paused in December 2026; ask to bring it back).</li>
               <li>Operator booking fee and corporate credit accounts.</li>

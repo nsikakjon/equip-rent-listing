@@ -23,7 +23,10 @@ export interface Listing {
   operator_available: boolean;
   operator_daily_kobo: number;
   delivery_available: boolean;
+  /** Cover photo: the first of photo_urls, kept here so cards and feeds need only one field. */
   image_url: string | null;
+  /** Owner-uploaded photos, cover first. Missing before the logins-and-photos migration. */
+  photo_urls?: string[] | null;
   status: ListingStatus;
   /** Code of the field marketer who brought this listing in, if any. */
   marketer_code?: string | null;
@@ -224,3 +227,4 @@ export type NewBookingInput = Omit<
   | "marketer_commission_kobo"
   | "marketer_payout_ref"
 >;
+

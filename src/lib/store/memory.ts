@@ -15,6 +15,8 @@ export function createMemoryStore(): Store {
   const promotions: Promotion[] = demoPromotions();
   const marketerPayouts: MarketerPayout[] = [];
   const sessions = new Map<string, Record<string, unknown>>();
+  // Demo photos live in memory as data URLs, so they vanish on restart like everything else here.
+  const photos = new Map<string, string>();
   let nextListingId = Math.max(0, ...listings.map((l) => l.id)) + 1;
 
   const matches = (l: Listing, f: ListingFilter) => {
@@ -239,5 +241,19 @@ export function createMemoryStore(): Store {
       Object.assign(p, patch);
       return p;
     },
+    async getOwnerByEmail(email) {
+      const e = email.trim().toLowerCase();
+      return owners.find((o) => o.email?.toLowerCase() === e) ?? null;
+    },
+    async listBookingsForRenter(email) {
+      const e = email.trim().toLowerCase();
+      return [...bookings].reverse().filter((b) => b.renter_email?.toLowerCase() === e);
+    },
+    async savePhoto(path, bytes, contentType) {
+      const url = `data:${contentType};base64,${Buffer.from(bytes).toString("base64")}`;
+      photos.set(path, url);
+      return url;
+    },
+    async deletePhoto() {},
   };
 }
