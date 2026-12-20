@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Krona_One, Share_Tech } from "next/font/google";
 import localFont from "next/font/local";
 import Link from "next/link";
+import { currentUser } from "@/lib/auth/user";
 import "./globals.css";
 
 // Same type as primemach.ng: Krona One headlines, Share Tech body text,
@@ -36,8 +37,9 @@ function Logo() {
   );
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   const wa = whatsappLink();
+  const loggedIn = Boolean(await currentUser());
   return (
     <html lang="en" className={`${krona.variable} ${shareTech.variable} ${polarixX.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
@@ -55,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 List equipment
               </Link>
               <Link href="/account" className="opacity-70 transition hover:opacity-100">
-                Log in
+                {loggedIn ? "Account" : "Log in"}
               </Link>
               {wa ? (
                 <a href={wa} className="btn hidden px-5 py-2.5 sm:inline-flex" target="_blank" rel="noreferrer">
