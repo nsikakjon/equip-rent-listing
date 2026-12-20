@@ -1,8 +1,6 @@
 import type {
   Booking,
   Category,
-  FinanceLead,
-  NewFinanceLeadInput,
   NewPromotionInput,
   Promotion,
   Listing,
@@ -42,7 +40,7 @@ export interface Store {
   getMarketer(code: string): Promise<Marketer | null>;
   upsertMarketer(m: Omit<Marketer, "created_at"> & { created_at?: string }): Promise<Marketer>;
 
-  // ---- Paid owner products, storefronts and financing ----
+  // ---- Paid owner products, and storefronts ----
   getOwnerByPhone(phone: string): Promise<Owner | null>;
   getOwnerByToken(token: string): Promise<Owner | null>;
   getOwnerBySlug(slug: string): Promise<Owner | null>;
@@ -51,7 +49,4 @@ export interface Store {
   getPromotion(reference: string): Promise<Promotion | null>;
   createPromotion(input: NewPromotionInput): Promise<Promotion>;
   updatePromotion(reference: string, patch: Partial<Promotion>): Promise<Promotion | null>;
-  createFinanceLead(input: NewFinanceLeadInput): Promise<FinanceLead>;
-  listFinanceLeads(): Promise<FinanceLead[]>;
-  updateFinanceLead(id: string, patch: Partial<FinanceLead>): Promise<FinanceLead | null>;
 }

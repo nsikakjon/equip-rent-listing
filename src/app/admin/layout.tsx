@@ -12,7 +12,6 @@ const TABS = [
   ["/admin/owners", "Owners"],
   ["/admin/renters", "Renters"],
   ["/admin/growth", "Growth"],
-  ["/admin/finance", "Finance"],
   ["/admin/guide", "Guide"],
 ] as const;
 
