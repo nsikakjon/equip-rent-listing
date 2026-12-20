@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createBookingForListing, lagosTodayIso, normalizePhone, updateBookingOptions } from "@/lib/bookings";
 import { computePerks, FREE_LISTING_LIMIT, ownerPerks } from "@/lib/growth";
-import { notifyFinanceLead, notifyNewBooking, notifyNewListing } from "@/lib/notify";
+import { notifyNewBooking, notifyNewListing } from "@/lib/notify";
 import { parseNairaToKobo } from "@/lib/pricing";
 import { normalizeMarketerCode, REF_COOKIE } from "@/lib/referral";
 import { getStore } from "@/lib/store";
@@ -125,34 +125,3 @@ export async function submitListing(_prev: FormState, fd: FormData): Promise<For
   };
 }
 
-const FINANCE_KINDS = ["lease_to_own", "loan", "refinance"] as const;
-
-/** Financing and lease-to-own requests, passed to partner banks and lessors for a referral fee. */
-export async function submitFinanceLead(_prev: FormState, fd: FormData): Promise<FormState> {
-  const store = getStore();
-  const name = str(fd, "name");
-  const phone = normalizePhone(str(fd, "phone"));
-  const email = str(fd, "email");
-  const equipment = str(fd, "equipment");
-  const kind = str(fd, "kind") as (typeof FINANCE_KINDS)[number];
-  const amountRaw = str(fd, "amount");
-  const amount = amountRaw ? parseNairaToKobo(amountRaw) : null;
-  if (name.length < 2) return { error: "Please enter your name." };
-  if (!phone) return { error: "Please enter a valid Nigerian phone number." };
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "That email address doesn't look right." };
-  if (!FINANCE_KINDS.includes(kind)) return { error: "Choose what kind of financing you need." };
-  if (equipment.length < 3) return { error: "Tell us which machine, e.g. \"CAT 320 excavator\"." };
-  if (amountRaw && !amount) return { error: "Enter the amount in naira, e.g. 45,000,000 or 45m." };
-  const owner = await store.getOwnerByPhone(phone);
-  try {
-    const lead = await store.createFinanceLead({
-      name, phone, email: email || null, business_name: str(fd, "business") || null, kind, equipment,
-      amount_kobo: amount, timeline: str(fd, "timeline") || null, owner_id: owner?.id ?? null,
-    });
-    await notifyFinanceLead(lead);
-  } catch (err) {
-    console.error(err);
-    return { error: "We couldn't save that just now. Please message us on WhatsApp instead." };
-  }
-  return { ok: true, message: `Thanks ${name.split(" ")[0]}. A PrimeMach advisor will WhatsApp you on +${phone} within two working days.` };
-}

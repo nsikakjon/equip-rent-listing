@@ -114,28 +114,6 @@ export interface Promotion {
 export type NewPromotionInput = Pick<Promotion, "reference" | "owner_id" | "listing_id" | "kind" | "quantity" | "amount_kobo" | "keywords" | "headline"> &
   Partial<Pick<Promotion, "status" | "starts_at" | "ends_at" | "admin_note" | "payment_reference" | "paid_at">>;
 
-export type FinanceLeadStatus = "new" | "contacted" | "referred" | "won" | "lost";
-
-/** Someone asking for equipment financing or lease-to-own, passed to partner banks for a referral fee. */
-export interface FinanceLead {
-  id: string;
-  name: string;
-  phone: string;
-  email: string | null;
-  business_name: string | null;
-  kind: "lease_to_own" | "loan" | "refinance";
-  equipment: string;
-  amount_kobo: number | null;
-  timeline: string | null;
-  owner_id: string | null;
-  status: FinanceLeadStatus;
-  partner: string | null;
-  referral_fee_kobo: number | null;
-  note: string | null;
-  created_at: string;
-}
-
-export type NewFinanceLeadInput = Pick<FinanceLead, "name" | "phone" | "email" | "business_name" | "kind" | "equipment" | "amount_kobo" | "timeline" | "owner_id">;
 
 export type BookingStatus =
   | "requested"

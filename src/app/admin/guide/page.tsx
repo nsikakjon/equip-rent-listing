@@ -39,7 +39,6 @@ const SECTIONS = [
   ["portal", "The owner portal"],
   ["products", "Paid owner products"],
   ["marketers", "Field marketers"],
-  ["finance", "Financing leads"],
   ["admin", "The admin, tab by tab"],
   ["alerts", "WhatsApp alerts and the inbox"],
   ["routine", "Daily routine"],
@@ -114,7 +113,7 @@ export default async function AdminGuide() {
               <li><strong>Damage cover</strong> paid by the renter ({pct(FEES.damageWaiverRate)} waiver or {pct(FEES.premiumCoverRate)} premium cover), which funds claims.</li>
               <li><strong>Delivery margin</strong> of {pct(FEES.deliveryMarginRate)} on top of what haulage costs us.</li>
               <li><strong>Paid owner products</strong>: featured spots, sponsored search, Verified Gold, Pro and Fleet plans, inspections, GPS trackers.</li>
-              <li><strong>Instant payout fee</strong> ({pct(INSTANT_PAYOUT.rate)}) and <strong>referral fees</strong> from financing partners.</li>
+              <li><strong>Instant payout fee</strong> ({pct(INSTANT_PAYOUT.rate)})</li>
               <li>The full rental on <strong>our own stock</strong>.</li>
             </ul>
             <Callout>
@@ -127,7 +126,7 @@ export default async function AdminGuide() {
           <Section id="map" n={2} title="The parts of the product">
             <GuideTable head={["Part", "Address", "Who uses it", "What it is for"]}>
               <Row c={["Website", "primemach.ng", "Everyone", "The marketing site: what we do, featured machines, how it works, owner pitch, FAQ and a support chat. Every Book or List button goes to the app."]} />
-              <Row c={["Booking app", "app.primemach.ng", "Renters, owners", "Browse and search equipment, see a live price, book and pay, list equipment, owner products, financing."]} />
+              <Row c={["Booking app", "app.primemach.ng", "Renters, owners", "Browse and search equipment, see a live price, book and pay, list equipment, owner products."]} />
               <Row c={["WhatsApp assistant", "Business WhatsApp number", "Renters, owners", "The same browse and book flow by chat, with a payment link at the end."]} />
               <Row c={["Owner portal", "app.primemach.ng/owner/<secret>", "Each owner", "Their machines, bookings, earnings, calendar, settings, and where they buy paid products. No password: the link is the key."]} />
               <Row c={["Storefronts", "app.primemach.ng/yards/<name>", "Renters", "A public page per owner with all their machines. Comes with Pro, Fleet or Verified Gold."]} />
@@ -144,7 +143,6 @@ export default async function AdminGuide() {
               <Row c={["/featured", "All featured machines and yards on PrimeMach."]} />
               <Row c={["/grow", "Public price list of paid owner products."]} />
               <Row c={["/grow/<PMG-ref>", "Checkout and receipt for one owner purchase."]} />
-              <Row c={["/finance", "Financing and lease-to-own request form."]} />
               <Row c={["/r/<CODE>", "A marketer's referral link. Remembers the code, then opens the listing form or browse."]} />
               <Row c={["/api/health", "Quick check that the app is up."]} />
             </GuideTable>
@@ -328,17 +326,7 @@ export default async function AdminGuide() {
           </Section>
 
           {/* 11 */}
-          <Section id="finance" n={11} title="Financing leads">
-            <p>
-              At <Code>/finance</Code>, owners and contractors ask for lease-to-own, an equipment loan or refinancing: the machine, rough
-              amount and timeline. PrimeMach is not a lender. We pass the lead to a partner bank or lessor and record the referral fee
-              when a deal closes. Ops gets a WhatsApp alert for each new lead. Work them in Admin → Finance: new → contacted → referred →
-              won or lost.
-            </p>
-          </Section>
-
-          {/* 12 */}
-          <Section id="admin" n={12} title="The admin, tab by tab">
+          <Section id="admin" n={11} title="The admin, tab by tab">
             <p>Sign in at <Code>/admin</Code> with the admin password. A session lasts 12 hours. Changing the password signs everyone out.</p>
             <AdminTab href="/admin" name="Overview">
               The health of the business at a glance: money collected from renters, PrimeMach revenue split by source, owner payouts
@@ -375,9 +363,6 @@ export default async function AdminGuide() {
               by those. Approve a paid Gold visit, inspection, GPS tracker or banner to put it live; mark a bank-transfer purchase as
               paid; cancel. &ldquo;Give an owner a product&rdquo; grants one for free (launch offers) or records one sold offline.
             </AdminTab>
-            <AdminTab href="/admin/finance" name="Finance">
-              Financing leads from <Code>/finance</Code>, with status, partner, referral fee and a note. The total of fees won is shown at the top.
-            </AdminTab>
             <AdminTab href="/admin/guide" name="Guide">This page.</AdminTab>
             <p>
               <strong>WhatsApp inbox (yarnoga) ↗</strong> opens the back office where the team reads and answers WhatsApp chats. Any
@@ -385,8 +370,8 @@ export default async function AdminGuide() {
             </p>
           </Section>
 
-          {/* 13 */}
-          <Section id="alerts" n={13} title="WhatsApp alerts and the inbox">
+          {/* 12 */}
+          <Section id="alerts" n={12} title="WhatsApp alerts and the inbox">
             <p>The app sends WhatsApp messages to the ops number and to customers:</p>
             <GuideTable head={["When", "Ops number gets", "Customer gets"]}>
               <Row c={["New booking", "Reference, machine, renter, dates, amount, operator and delivery address", "Web: nothing yet. WhatsApp: the price and payment link"]} />
@@ -394,7 +379,6 @@ export default async function AdminGuide() {
               <Row c={["New listing", "Listing to review, with owner phone and marketer", "Owner sees a thank-you on screen"]} />
               <Row c={["Owner product paid, needs us", "Purchase to action in Admin → Growth", "Owner: payment received, we'll arrange it"]} />
               <Row c={["Owner product live", "Purchase live", "Owner: it's live until <date>"]} />
-              <Row c={["Financing lead", "Lead details", "Thank-you on screen"]} />
             </GuideTable>
             <Callout>
               WhatsApp only delivers free-form messages within 24 hours of the person last messaging the business number. Renters
@@ -403,8 +387,8 @@ export default async function AdminGuide() {
             </Callout>
           </Section>
 
-          {/* 14 */}
-          <Section id="routine" n={14} title="Daily routine">
+          {/* 13 */}
+          <Section id="routine" n={13} title="Daily routine">
             <ol>
               <li><Link href="/admin" className="underline">Overview</Link>: check the numbers and the &ldquo;to review&rdquo; count.</li>
               <li><Link href="/admin/listings?status=pending" className="underline">Listings to review</Link>: call or WhatsApp the owner, check the machine and price, make it live or leave a note.</li>
@@ -412,14 +396,13 @@ export default async function AdminGuide() {
               <li><Link href="/admin/bookings?status=paid" className="underline">Paid bookings</Link>: arrange delivery, then mark on hire.</li>
               <li><Link href="/admin/bookings?status=returned" className="underline">Returned bookings</Link>: refund the deposit, pay the owner.</li>
               <li><Link href="/admin/growth?show=approve" className="underline">Growth to approve</Link>: book yard visits, inspections and tracker installs; check banner text.</li>
-              <li><Link href="/admin/finance" className="underline">Finance</Link>: follow up new leads.</li>
               <li>WhatsApp inbox: answer anything the assistant couldn&apos;t.</li>
               <li>End of month: pay marketers their commission by hand from the Marketers tab.</li>
             </ol>
           </Section>
 
-          {/* 15 */}
-          <Section id="setup" n={15} title="Settings and setup">
+          {/* 14 */}
+          <Section id="setup" n={14} title="Settings and setup">
             <p>The app is set up with environment variables on the host (Hostinger, app.primemach.ng). Never put them in the code.</p>
             <GuideTable head={["Setting", "What it does"]}>
               <Row c={[<Code key="k">PUBLIC_SITE_URL</Code>, "The app's own address, used in WhatsApp replies, payment links and marketer links."]} />
@@ -438,8 +421,8 @@ export default async function AdminGuide() {
             </p>
           </Section>
 
-          {/* 16 */}
-          <Section id="glossary" n={16} title="Glossary">
+          {/* 15 */}
+          <Section id="glossary" n={15} title="Glossary">
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[11rem_1fr]">
               <Term t="PM-XXXXXX">A booking reference. Renters quote it on WhatsApp.</Term>
               <Term t="PMG-XXXXXXXX">An owner purchase (paid product) reference.</Term>
@@ -458,13 +441,14 @@ export default async function AdminGuide() {
             </dl>
           </Section>
 
-          {/* 17 */}
-          <Section id="not-built" n={17} title="Not built yet">
+          {/* 16 */}
+          <Section id="not-built" n={16} title="Not built yet">
             <ul>
               <li>Refunding deposits from the admin (do it by hand in Paystack or by transfer).</li>
               <li>Automatic marketer payouts and a page for marketers to see their own numbers.</li>
               <li>Owner and renter logins, and photo uploads from owners.</li>
               <li>Flutterwave as a second way to pay.</li>
+              <li>Equipment financing and lease-to-own leads (built, then paused in December 2026; ask to bring it back).</li>
               <li>Operator booking fee and corporate credit accounts.</li>
               <li>Approved WhatsApp message templates for alerts outside the 24-hour window.</li>
             </ul>

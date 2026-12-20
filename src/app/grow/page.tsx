@@ -80,14 +80,6 @@ export default function Grow() {
                 <p className="mt-4"><span className="text-2xl">{INSTANT_PAYOUT.rate * 100}%</span><span className="text-muted"> of the payout, min <span className="naira">{formatNaira(INSTANT_PAYOUT.minKobo)}</span></span></p>
               </article>
             )}
-            {g.key === "services" && (
-              <article className="glass-light flex flex-col rounded-2xl p-6">
-                <h3>Equipment financing</h3>
-                <p className="mt-2 text-sm text-muted">Want to add a machine to your fleet? We connect you with banks and lessors for loans and lease-to-own.</p>
-                <p className="mt-4 text-sm">Free to ask.</p>
-                <Link href="/finance" className="mt-4 text-sm underline">Ask about financing →</Link>
-              </article>
-            )}
           </div>
         </section>
       ))}
