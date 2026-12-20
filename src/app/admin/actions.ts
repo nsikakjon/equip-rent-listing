@@ -17,7 +17,7 @@ import {
 } from "@/lib/paystack";
 import { normalizeMarketerCode } from "@/lib/referral";
 import { getStore } from "@/lib/store";
-import type { Booking, FinanceLeadStatus, ListingStatus, PayoutDetails, ProductKind } from "@/lib/types";
+import type { Booking, ListingStatus, PayoutDetails, ProductKind } from "@/lib/types";
 
 export type LoginState = { error?: string };
 
@@ -383,21 +383,3 @@ export async function releaseInstantPayout(fd: FormData): Promise<void> {
   return done(result.reference);
 }
 
-// ---------- Financing leads ----------
-
-export async function updateFinanceLead(fd: FormData): Promise<void> {
-  await requireAdmin();
-  const status = str(fd, "status") as FinanceLeadStatus;
-  if (!["new", "contacted", "referred", "won", "lost"].includes(status)) back(fd, { err: "Unknown status." });
-  const feeRaw = str(fd, "fee");
-  const fee = feeRaw ? parseNairaToKobo(feeRaw) : null;
-  if (feeRaw && fee === null) back(fd, { err: "Enter the referral fee in naira." });
-  const lead = await getStore().updateFinanceLead(str(fd, "id"), {
-    status,
-    partner: str(fd, "partner") || null,
-    referral_fee_kobo: fee,
-    note: str(fd, "note") || null,
-  });
-  if (!lead) back(fd, { err: "Lead not found." });
-  back(fd, { ok: `Saved ${lead.name}.` });
-}

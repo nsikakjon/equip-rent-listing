@@ -1,8 +1,6 @@
 import type {
   Booking,
   Category,
-  FinanceLead,
-  NewFinanceLeadInput,
   NewPromotionInput,
   Promotion,
   Listing,
@@ -58,7 +56,7 @@ export interface Store {
   /** Frees the bookings of a failed or reversed payout so the next run pays them again. */
   releaseMarketerCommission(payoutRef: string): Promise<void>;
 
-  // ---- Paid owner products, storefronts and financing ----
+  // ---- Paid owner products, and storefronts ----
   getOwnerByPhone(phone: string): Promise<Owner | null>;
   getOwnerByToken(token: string): Promise<Owner | null>;
   getOwnerBySlug(slug: string): Promise<Owner | null>;
@@ -67,7 +65,4 @@ export interface Store {
   getPromotion(reference: string): Promise<Promotion | null>;
   createPromotion(input: NewPromotionInput): Promise<Promotion>;
   updatePromotion(reference: string, patch: Partial<Promotion>): Promise<Promotion | null>;
-  createFinanceLead(input: NewFinanceLeadInput): Promise<FinanceLead>;
-  listFinanceLeads(): Promise<FinanceLead[]>;
-  updateFinanceLead(id: string, patch: Partial<FinanceLead>): Promise<FinanceLead | null>;
 }

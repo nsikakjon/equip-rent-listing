@@ -1,6 +1,6 @@
 import { formatNaira } from "./pricing";
 import { sendText } from "./whatsapp/client";
-import type { Booking, FinanceLead, Listing, Marketer, MarketerPayout, Owner, Promotion } from "./types";
+import type { Booking, Listing, Marketer, MarketerPayout, Owner, Promotion } from "./types";
 import type { PayoutRunReport } from "./marketer-payouts";
 
 /**
@@ -48,10 +48,6 @@ export async function notifyPromotion(p: Promotion, owner: Owner | null) {
     await toOps(`Owner purchase live: ${p.reference} ${what}, ${formatNaira(p.amount_kobo)} from ${owner?.name ?? p.owner_id}.`);
     if (owner) await sendText(owner.phone, `Your *${what}* is live until ${p.ends_at?.slice(0, 10)}. Thank you for growing with PrimeMach! Ref ${p.reference}.`);
   }
-}
-
-export async function notifyFinanceLead(l: FinanceLead) {
-  await toOps(`Finance lead: ${l.name} ${l.phone} wants ${l.kind.replace(/_/g, " ")} for ${l.equipment}${l.amount_kobo ? ` (~${formatNaira(l.amount_kobo)})` : ""}. Admin → Finance.`);
 }
 
 /** Tells the marketer their commission has landed, with the link to their own page. */

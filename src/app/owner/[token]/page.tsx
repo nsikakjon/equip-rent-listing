@@ -245,7 +245,6 @@ export default async function OwnerPortal({ params, searchParams }: PageProps<"/
             );
           })}
         </div>
-        <p className="mt-4 text-sm"><Link href="/finance" className="underline">Want to add a machine to your fleet? Ask about financing →</Link></p>
       </section>
 
       {/* Settings */}

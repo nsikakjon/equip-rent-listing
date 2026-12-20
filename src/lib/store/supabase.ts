@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Booking, Category, FinanceLead, Listing, Marketer, MarketerPayout, Owner, Promotion } from "../types";
+import type { Booking, Category, Listing, Marketer, MarketerPayout, Owner, Promotion } from "../types";
 import type { Store } from "./types";
 
 // Postgres bigint comes back as number for values below 2^53, which covers any naira amount.
@@ -236,19 +236,6 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Store 
       return must(
         await db.from("equip_promotions").update(patch).eq("reference", reference).select().maybeSingle(),
       ) as Promotion | null;
-    },
-    async createFinanceLead(input) {
-      return must(await db.from("equip_finance_leads").insert(input).select().single()) as FinanceLead;
-    },
-    async listFinanceLeads() {
-      const res = await db.from("equip_finance_leads").select("*").order("created_at", { ascending: false }).limit(2000);
-      if (missingSchema(res.error)) return [];
-      return must(res) as FinanceLead[];
-    },
-    async updateFinanceLead(id, patch) {
-      return must(
-        await db.from("equip_finance_leads").update(patch).eq("id", id).select().maybeSingle(),
-      ) as FinanceLead | null;
     },
   };
 }
